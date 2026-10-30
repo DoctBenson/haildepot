@@ -75,13 +75,21 @@ export default function CustomerDashboard() {
 
 
   async function confirmCompletion(bookingId) {
-    
-    const { error } = await supabase
-  .from('bookings')
-  .update({
-    status: 'completed',
-  })
-  .eq('id', bookingId)
+    if (!user) {
+      alert('Please log in to confirm job completion.')
+      return
+    }
+
+    const { data: updatedBooking, error } = await supabase
+      .from('bookings')
+      .update({
+        status: 'completed',
+      })
+      .eq('id', bookingId)
+      .eq('customer_id', user.id)
+      .eq('status', 'awaiting_confirmation')
+      .select('id, status')
+      .maybeSingle()
 
     if (error) {
       console.error(error)
@@ -89,18 +97,23 @@ export default function CustomerDashboard() {
       return
     }
 
-    setBookings(
-  bookings.map((booking) =>
-    booking.id === bookingId
-      ? {
-          ...booking,
-          status: 'completed',
-        }
-      : booking
-  )
-)
+    if (!updatedBooking) {
+      alert('This booking is no longer awaiting confirmation. Please refresh your dashboard.')
+      return
+    }
 
-   alert('Job confirmed successfully.')
+    setBookings((currentBookings) =>
+      currentBookings.map((booking) =>
+        booking.id === bookingId
+          ? {
+            ...booking,
+            status: 'completed',
+          }
+          : booking
+      )
+    )
+
+    alert('Job confirmed successfully.')
   }
 
 

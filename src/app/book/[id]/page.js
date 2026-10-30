@@ -52,7 +52,6 @@ export default function BookPage({ params }) {
       description,
       location,
       date,
-      status: 'pending'
     })
 
     if (error) {
