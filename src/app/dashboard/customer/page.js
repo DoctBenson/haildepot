@@ -59,11 +59,22 @@ export default function CustomerDashboard() {
         .single()
       setProfile(profileData)
 
-      const { data: bookingsData } = await supabase
+      const { data: bookingsData, error: bookingsError } = await supabase
         .from('bookings')
-        .select('*')
+        .select(`
+    *,
+    tradesperson:profiles!bookings_tradesperson_id_fkey (
+      full_name,
+      trade
+    )
+  `)
         .eq('customer_id', user.id)
-      setBookings(bookingsData || [])
+
+      if (bookingsError) {
+        console.error('Failed to load customer bookings:', bookingsError)
+      } else {
+        setBookings(bookingsData || [])
+      }
     }
     getData()
   }, [])
@@ -288,7 +299,12 @@ export default function CustomerDashboard() {
                   alignItems: 'center', flexWrap: 'wrap', gap: '12px'
                 }}>
                   <div>
-                    <p style={{ margin: '0 0 4px', fontWeight: '700', color: 'rgb(11, 31, 42)' }}>{booking.service}</p>
+                    <p style={{ margin: '0 0 4px', fontWeight: '700', color: 'rgb(11, 31, 42)' }}>
+                      {booking.service}
+                    </p>
+                    <p style={{ margin: '0 0 8px', color: '#6B7280', fontSize: '0.85rem' }}>
+                      Tradesperson: {booking.tradesperson?.full_name || 'Not available'}
+                    </p>
                     <p
                       style={{
                         margin: '0 0 4px',
