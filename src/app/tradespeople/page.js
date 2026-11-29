@@ -4,7 +4,7 @@ import { useEffect, useState, Suspense } from 'react'
 import { supabase } from '../supabaseClient'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
-import { MapPin, Wrench } from 'lucide-react'
+import { MapPin, Wrench, Star, BadgeCheck } from 'lucide-react'
 function detectTrade(query) {
   const q = query.toLowerCase()
 
@@ -73,6 +73,7 @@ function detectTrade(query) {
 
 function TradespeopleContent() {
   const [tradespeople, setTradespeople] = useState([])
+  const [ratingsByTradesperson, setRatingsByTradesperson] = useState({})
   const [loading, setLoading] = useState(true)
   const [filter, setFilter] = useState('All')
   const [search, setSearch] = useState('')
@@ -113,9 +114,43 @@ function TradespeopleContent() {
 
       if (!error) {
         setTradespeople(data || [])
+
+        const ids = (data || []).map(person => person.id)
+
+        if (ids.length > 0) {
+          const { data: reviewRows, error: reviewError } = await supabase
+            .from('reviews')
+            .select('tradesperson_id, rating')
+            .in('tradesperson_id', ids)
+
+          if (!cancelled) {
+            if (reviewError) {
+              console.error('Error fetching reviews:', reviewError)
+              setRatingsByTradesperson({})
+            } else {
+              const grouped = {}
+              for (const row of reviewRows || []) {
+                if (!grouped[row.tradesperson_id]) {
+                  grouped[row.tradesperson_id] = { total: 0, count: 0 }
+                }
+                grouped[row.tradesperson_id].total += row.rating
+                grouped[row.tradesperson_id].count += 1
+              }
+
+              const averages = {}
+              for (const [personId, { total, count }] of Object.entries(grouped)) {
+                averages[personId] = { average: total / count, count }
+              }
+              setRatingsByTradesperson(averages)
+            }
+          }
+        } else {
+          setRatingsByTradesperson({})
+        }
       } else {
         console.error('Error fetching tradespeople:', error)
         setTradespeople([])
+        setRatingsByTradesperson({})
       }
 
       setLoading(false)
@@ -270,11 +305,35 @@ function TradespeopleContent() {
                       </h3>
                     </Link>
                     {person.is_verified && (
-                      <span style={{ background: '#1F6F8B', color: 'white', padding: '2px 8px', borderRadius: '12px', fontSize: '0.75rem', fontWeight: '700' }}>
-                        ✓ Verified
+                      <span style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '4px',
+                        background: '#1F6F8B', color: 'white', padding: '2px 10px', borderRadius: '12px', fontSize: '0.75rem', fontWeight: '700'
+                      }}>
+                        <BadgeCheck size={13} strokeWidth={2.5} aria-hidden="true" />
+                        Verified
                       </span>
                     )}
                   </div>
+
+                  {ratingsByTradesperson[person.id] && (
+                    <p style={{
+                      margin: '0 0 4px',
+                      color: '#F59E0B',
+                      fontSize: '0.85rem',
+                      fontWeight: '700',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '6px'
+                    }}>
+                      <Star size={14} strokeWidth={2} fill="#F59E0B" />
+                      {ratingsByTradesperson[person.id].average.toFixed(1)}
+                      <span style={{ color: '#9ca3af', fontWeight: '600' }}>
+                        ({ratingsByTradesperson[person.id].count} review{ratingsByTradesperson[person.id].count === 1 ? '' : 's'})
+                      </span>
+                    </p>
+                  )}
 
                   <p style={{
                     margin: '0 0 4px',

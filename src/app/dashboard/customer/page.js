@@ -17,6 +17,7 @@ import {
   MapPin,
   CalendarDays,
 } from 'lucide-react'
+import BookingStatusActions from '../../../components/booking/BookingStatusActions'
 
 export default function CustomerDashboard() {
   const [user, setUser] = useState(null)
@@ -85,46 +86,12 @@ export default function CustomerDashboard() {
   }
 
 
-  async function confirmCompletion(bookingId) {
-    if (!user) {
-      alert('Please log in to confirm job completion.')
-      return
-    }
-
-    const { data: updatedBooking, error } = await supabase
-      .from('bookings')
-      .update({
-        status: 'completed',
-      })
-      .eq('id', bookingId)
-      .eq('customer_id', user.id)
-      .eq('status', 'awaiting_confirmation')
-      .select('id, status')
-      .maybeSingle()
-
-    if (error) {
-      console.error(error)
-      alert('Failed to confirm completion.')
-      return
-    }
-
-    if (!updatedBooking) {
-      alert('This booking is no longer awaiting confirmation. Please refresh your dashboard.')
-      return
-    }
-
+  function handleBookingStatusChange(bookingId, newStatus) {
     setBookings((currentBookings) =>
       currentBookings.map((booking) =>
-        booking.id === bookingId
-          ? {
-            ...booking,
-            status: 'completed',
-          }
-          : booking
+        booking.id === bookingId ? { ...booking, status: newStatus } : booking
       )
     )
-
-    alert('Job confirmed successfully.')
   }
 
 
@@ -341,46 +308,12 @@ export default function CustomerDashboard() {
                     <p style={{ margin: '0', color: '#6B7280', fontSize: '0.85rem' }}>{booking.description}</p>
                   </div>
                   <div className="dashboard-booking-actions" style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                    <span style={{
-                      padding: '6px 14px', borderRadius: '20px', fontSize: '0.8rem', fontWeight: '700',
-                      background: booking.status === 'completed' ? '#dcfce7' : booking.status === 'accepted' ? '#dbeafe' : '#fef3c7',
-                      color: booking.status === 'completed' ? '#16a34a' : booking.status === 'accepted' ? '#1d4ed8' : '#d97706'
-                    }}>
-                      {booking.status}
-                    </span>
-
-
-
-                    {booking.status === 'awaiting_confirmation' && (
-                      <button
-                        onClick={() => confirmCompletion(booking.id)}
-                        style={{
-                          padding: '6px 14px',
-                          background: '#10B981',
-                          color: 'white',
-                          border: 'none',
-                          borderRadius: '8px',
-                          cursor: 'pointer',
-                          fontSize: '0.8rem',
-                          fontWeight: '600',
-                        }}
-                      >
-                        Confirm Completion
-                      </button>
-                    )}
-
-                    {booking.status === 'completed' && (
-                      <button
-                        onClick={() => router.push(`/review/${booking.id}?tradesperson=${booking.tradesperson_id}`)}
-                        style={{
-                          padding: '6px 14px', background: '#1F6F8B', color: 'white',
-                          border: 'none', borderRadius: '8px', cursor: 'pointer',
-                          fontSize: '0.8rem', fontWeight: '600'
-                        }}
-                      >
-                        Leave Review
-                      </button>
-                    )}
+                    <BookingStatusActions
+                      booking={booking}
+                      currentUserId={user?.id}
+                      onStatusChange={handleBookingStatusChange}
+                      size="compact"
+                    />
                   </div>
                 </div>
               ))}

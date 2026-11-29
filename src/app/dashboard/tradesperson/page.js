@@ -2,7 +2,8 @@
 import StatsCard from '../../../components/dashboard/StatsCard'
 import DashboardPage from '../../../components/dashboard/DashboardPage'
 import RecentActivity from '../../../components/dashboard/RecentActivity'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import BookingStatusActions from '../../../components/booking/BookingStatusActions'
+import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../../supabaseClient'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
@@ -23,13 +24,10 @@ export default function TradespersonDashboard() {
   const [isAvailable, setIsAvailable] = useState(null)
   const [availabilityUpdating, setAvailabilityUpdating] = useState(false)
   const [availabilityError, setAvailabilityError] = useState('')
-  const [bookingActionError, setBookingActionError] = useState(null)
   const [filter, setFilter] = useState('all')
   const [isLoading, setIsLoading] = useState(true)
   const [loadError, setLoadError] = useState('')
   const router = useRouter()
-  const [updatingBookingId, setUpdatingBookingId] = useState(null)
-  const updatingBookingRef = useRef(false)
   const getData = useCallback(async () => {
     setIsLoading(true)
     setLoadError('')
@@ -129,62 +127,6 @@ export default function TradespersonDashboard() {
       )
     } finally {
       setAvailabilityUpdating(false)
-    }
-  }
-
-  async function updateBookingStatus(id, status) {
-    if (updatingBookingRef.current || !user) return
-
-    updatingBookingRef.current = true
-    setUpdatingBookingId(id)
-    setBookingActionError(null)
-
-    try {
-      const currentBooking = bookings.find((booking) => booking.id === id)
-      const allowedTransition =
-        (currentBooking?.status === 'pending' && ['accepted', 'declined'].includes(status)) ||
-        (currentBooking?.status === 'accepted' && status === 'awaiting_confirmation')
-
-      if (!allowedTransition) {
-        throw new Error('This booking has already changed. Refresh the dashboard and try again.')
-      }
-
-      const { error } = await supabase
-        .from('bookings')
-        .update({ status })
-        .eq('id', id)
-        .eq('tradesperson_id', user.id)
-        .eq('status', currentBooking.status)
-      if (error) throw error
-
-      // Verify separately because UPDATE may succeed without returning a row under RLS.
-      const { data: updatedBooking, error: verifyError } = await supabase
-        .from('bookings')
-        .select('id, status')
-        .eq('id', id)
-        .eq('tradesperson_id', user.id)
-        .maybeSingle()
-
-      if (verifyError || updatedBooking?.status !== status) {
-        await getData()
-        throw new Error('The booking could not be verified. Refresh and check its current status.')
-      }
-
-      setBookings((currentBookings) =>
-        currentBookings.map((booking) =>
-          booking.id === id ? { ...booking, status } : booking
-        )
-      )
-    } catch (error) {
-      console.error('Failed to update booking status:', error)
-
-      setBookingActionError({
-        id,
-        message: 'Could not update this booking. Please try again.',
-      })
-    } finally {
-      updatingBookingRef.current = false
-      setUpdatingBookingId(null)
     }
   }
 
@@ -472,131 +414,17 @@ export default function TradespersonDashboard() {
                   </p>
                   <p style={{ margin: '0 0 16px', color: '#6B7280', fontSize: '0.85rem', overflowWrap: 'anywhere' }}>{booking.description}</p>
 
-                  <div
-                    style={{
-                      display: 'flex',
-                      gap: '10px',
-                      flexWrap: 'wrap',
-                      alignItems: 'center',
-                      marginTop: '4px',
-                    }}
-                  >
-                    {booking.status === 'pending' && (
-                      <>
-                        <button
-                          type="button"
-                          disabled={Boolean(updatingBookingId)}
-                          onClick={() => updateBookingStatus(booking.id, 'accepted')}
-                          style={{
-                            padding: '10px 18px',
-                            background: '#1F6F8B',
-                            color: '#FFFFFF',
-                            border: '1px solid #1F6F8B',
-                            borderRadius: '8px',
-                            cursor: updatingBookingId ? 'not-allowed' : 'pointer',
-                            fontWeight: 600,
-                            fontSize: '0.9rem',
-                            opacity: updatingBookingId ? 0.65 : 1,
-                          }}
-                        >
-                          {updatingBookingId === booking.id ? 'Updating...' : 'Accept'}
-                        </button>
-
-                        <button
-                          type="button"
-                          disabled={Boolean(updatingBookingId)}
-                          onClick={() => updateBookingStatus(booking.id, 'declined')}
-                          style={{
-                            padding: '10px 18px',
-                            background: '#FFFFFF',
-                            color: '#DC2626',
-                            border: '1px solid #DC2626',
-                            borderRadius: '8px',
-                            cursor: updatingBookingId ? 'not-allowed' : 'pointer',
-                            fontWeight: 600,
-                            fontSize: '0.9rem',
-                            opacity: updatingBookingId ? 0.65 : 1,
-                          }}
-                        >
-                          {updatingBookingId === booking.id ? 'Updating...' : 'Decline'}
-                        </button>
-                      </>
-                    )}
-
-                    {booking.status === 'accepted' && (
-                      <button
-                        type="button"
-                        disabled={Boolean(updatingBookingId)}
-                        onClick={() =>
-                          updateBookingStatus(booking.id, 'awaiting_confirmation')
-                        }
-                        style={{
-                          padding: '10px 18px',
-                          background: '#059669',
-                          color: '#FFFFFF',
-                          border: '1px solid #059669',
-                          borderRadius: '8px',
-                          cursor: updatingBookingId ? 'not-allowed' : 'pointer',
-                          fontWeight: 600,
-                          fontSize: '0.9rem',
-                          opacity: updatingBookingId ? 0.65 : 1,
-                        }}
-                      >
-                        {updatingBookingId === booking.id
-                          ? 'Updating...'
-                          : 'Mark Work Finished'}
-                      </button>
-                    )}
-
-                    <span
-                      style={{
-                        padding: '6px 12px',
-                        borderRadius: '20px',
-                        fontSize: '0.8rem',
-                        fontWeight: 700,
-                        textTransform: 'capitalize',
-                        background:
-                          booking.status === 'completed'
-                            ? '#DCFCE7'
-                            : booking.status === 'accepted'
-                              ? '#DBEAFE'
-                              : booking.status === 'declined'
-                                ? '#FEE2E2'
-                                : booking.status === 'awaiting_confirmation'
-                                  ? '#F3E8FF'
-                                  : '#FEF3C7',
-                        color:
-                          booking.status === 'completed'
-                            ? '#166534'
-                            : booking.status === 'accepted'
-                              ? '#1D4ED8'
-                              : booking.status === 'declined'
-                                ? '#B91C1C'
-                                : booking.status === 'awaiting_confirmation'
-                                  ? '#7E22CE'
-                                  : '#92400E',
-                      }}
-                    >
-                      {booking.status.replace(/_/g, ' ')}
-                    </span>
+                  <div style={{ marginTop: '4px' }}>
+                    <BookingStatusActions
+                      booking={booking}
+                      currentUserId={user?.id}
+                      onStatusChange={(id, status) =>
+                        setBookings((current) =>
+                          current.map((b) => (b.id === id ? { ...b, status } : b))
+                        )
+                      }
+                    />
                   </div>
-                  {bookingActionError?.id === booking.id && (
-                    <p
-                      role="alert"
-                      style={{
-                        margin: '12px 0 0',
-                        padding: '10px 12px',
-                        background: '#FEF2F2',
-                        border: '1px solid #FECACA',
-                        borderRadius: '8px',
-                        color: '#B91C1C',
-                        fontSize: '0.875rem',
-                        lineHeight: 1.5,
-                      }}
-                    >
-                      {bookingActionError.message}
-                    </p>
-                  )}
                 </div>
               ))}
             </div>

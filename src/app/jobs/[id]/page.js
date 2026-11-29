@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { supabase } from '../../supabaseClient';
 import { useParams, useRouter } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
+import BookingStatusActions from '../../../components/booking/BookingStatusActions';
 
 
 export default function JobDetailsPage() {
@@ -122,23 +123,11 @@ export default function JobDetailsPage() {
     );
   }
 
-  const statusBackground =
-    booking.status === 'completed'
-      ? '#dcfce7'
-      : booking.status === 'accepted'
-        ? '#dbeafe'
-        : booking.status === 'declined'
-          ? '#fee2e2'
-          : '#fef3c7';
-
-  const statusColor =
-    booking.status === 'completed'
-      ? '#16a34a'
-      : booking.status === 'accepted'
-        ? '#1d4ed8'
-        : booking.status === 'declined'
-          ? '#dc2626'
-          : '#d97706';
+  function handleBookingStatusChange(bookingId, newStatus) {
+    setBooking((current) =>
+      current && current.id === bookingId ? { ...current, status: newStatus } : current
+    );
+  }
 
   const isTradesperson = user.id === booking.tradesperson_id;
   const isCustomer = user.id === booking.customer_id;
@@ -226,19 +215,11 @@ export default function JobDetailsPage() {
             </h2>
           </div>
 
-          <span
-            style={{
-              display: 'inline-flex',
-              padding: '7px 14px',
-              borderRadius: '20px',
-              background: statusBackground,
-              color: statusColor,
-              fontSize: '0.8rem',
-              fontWeight: '700',
-            }}
-          >
-            {booking.status}
-          </span>
+          <BookingStatusActions
+            booking={booking}
+            currentUserId={user.id}
+            onStatusChange={handleBookingStatusChange}
+          />
         </div>
 
         <div
