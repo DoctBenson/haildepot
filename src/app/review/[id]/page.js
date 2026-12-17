@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import { supabase } from '../../supabaseClient'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { use, Suspense } from 'react'
-import { Star } from 'lucide-react'
+import { Star, AlertTriangle } from 'lucide-react'
 
 function ReviewContent({ params }) {
   const { id } = use(params)
@@ -16,6 +16,7 @@ function ReviewContent({ params }) {
   const searchParams = useSearchParams()
   const tradespersonId = searchParams.get('tradesperson')
   const [alreadyReviewed, setAlreadyReviewed] = useState(false)
+  const [submitError, setSubmitError] = useState('')
 
   useEffect(() => {
     async function getUser() {
@@ -54,13 +55,25 @@ function ReviewContent({ params }) {
         return
       }
 
-      await supabase.from('reviews').insert({
+      setSubmitError('')
+
+      const { error: insertError } = await supabase.from('reviews').insert({
         booking_id: parseInt(id),
         customer_id: user.id,
         tradesperson_id: tradespersonId,
         rating,
         comment
       })
+
+      if (insertError) {
+        console.error('Failed to save review:', insertError)
+        setSubmitError(
+          insertError.code === '23505'
+            ? 'You have already reviewed this booking.'
+            : `Your review could not be saved: ${insertError.message}`
+        )
+        return
+      }
 
       alert('Thank you! Your review has been submitted.')
 
@@ -168,6 +181,16 @@ function ReviewContent({ params }) {
           style={{ width: '100%', padding: '12px', border: '1.5px solid #e5e7eb', borderRadius: '12px', fontSize: '0.95rem', resize: 'vertical', fontFamily: 'inherit', boxSizing: 'border-box' }}
         />
       </div>
+
+      {submitError && (
+        <p
+          role="alert"
+          style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#B91C1C', background: '#FEE2E2', borderRadius: '8px', padding: '12px', marginBottom: '16px', fontSize: '0.9rem' }}
+        >
+          <AlertTriangle size={16} aria-hidden="true" />
+          {submitError}
+        </p>
+      )}
 
       <button
         onClick={handleSubmit}
