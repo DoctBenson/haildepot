@@ -1,5 +1,28 @@
 BEGIN;
 
+-- An older, unused `messages` table (conversation_id / message / read_at, no
+-- booking_id) already exists in the live database. Replace it, but only when
+-- it is empty so that no real data can ever be lost. DROP without CASCADE
+-- also refuses if anything still depends on it.
+DO $$
+BEGIN
+    IF to_regclass('public.messages') IS NOT NULL
+       AND NOT EXISTS (
+           SELECT 1
+           FROM information_schema.columns
+           WHERE table_schema = 'public'
+             AND table_name = 'messages'
+             AND column_name = 'booking_id'
+       ) THEN
+        IF EXISTS (SELECT 1 FROM public.messages) THEN
+            RAISE EXCEPTION
+                'public.messages is an older table that still contains rows; refusing to replace it.';
+        END IF;
+        DROP TABLE public.messages;
+    END IF;
+END
+$$;
+
 -- Booking messages: a private chat between the customer and the tradesperson
 -- on one booking. Row security makes the database the boundary, so a user can
 -- only ever read or write messages on bookings they are part of.
