@@ -3,13 +3,14 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../../supabaseClient'
 import { useRouter } from 'next/navigation'
-import { MapPin } from 'lucide-react'
+import { MapPin, AlertTriangle } from 'lucide-react'
 import { use } from 'react'
 
 export default function BookPage({ params }) {
   const { id } = use(params)
   const [user, setUser] = useState(null)
   const [tradesperson, setTradesperson] = useState(null)
+  const [profileLoaded, setProfileLoaded] = useState(false)
   const [service, setService] = useState('')
   const [description, setDescription] = useState('')
   const [location, setLocation] = useState('')
@@ -33,11 +34,18 @@ export default function BookPage({ params }) {
         .eq('id', id)
         .single()
       setTradesperson(data)
+      setProfileLoaded(true)
     }
     getData()
-  }, [])
+  }, [id, router])
+
+  const isOwnProfile = Boolean(user && tradesperson && user.id === tradesperson.id)
 
   async function handleBooking() {
+    if (isOwnProfile) {
+      setError('You cannot book yourself. Use a separate customer account to book a job.')
+      return
+    }
     if (!service || !description || !location || !date) {
       setError('Please fill in all fields')
       return
@@ -63,7 +71,24 @@ export default function BookPage({ params }) {
     router.push('/dashboard/customer')
   }
 
-  if (!tradesperson) return <p style={{ padding: '40px' }}>Loading...</p>
+  if (!profileLoaded) return <p style={{ padding: '40px' }}>Loading...</p>
+
+  if (!tradesperson) {
+    return (
+      <div style={{ maxWidth: '500px', margin: '60px auto', padding: '20px' }}>
+        <h2 style={{ marginBottom: '8px' }}>Tradesperson not found</h2>
+        <p style={{ color: '#6B7280', marginBottom: '20px' }}>
+          This profile does not exist or is no longer available.
+        </p>
+        <button
+          onClick={() => router.push('/tradespeople')}
+          style={{ padding: '12px 18px', background: '#1F6F8B', color: 'white', border: 'none', borderRadius: '8px', fontWeight: '600', cursor: 'pointer' }}
+        >
+          Browse tradespeople
+        </button>
+      </div>
+    )
+  }
 
   return (
     <div style={{ maxWidth: '500px', margin: '60px auto', padding: '20px' }}>
@@ -87,6 +112,16 @@ export default function BookPage({ params }) {
           {tradesperson.location}
         </p>
       </div>
+
+      {isOwnProfile && (
+        <p
+          role="alert"
+          style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#92400E', background: '#FEF3C7', borderRadius: '8px', padding: '12px', marginBottom: '16px' }}
+        >
+          <AlertTriangle size={16} aria-hidden="true" />
+          This is your own profile. Log in with a separate customer account to book a job.
+        </p>
+      )}
 
       {error && <p style={{ color: 'red', marginBottom: '16px' }}>{error}</p>}
 
@@ -124,8 +159,8 @@ export default function BookPage({ params }) {
 
         <button
           onClick={handleBooking}
-          disabled={loading}
-          style={{ padding: '14px', background: '#1F6F8B', color: 'white', border: 'none', borderRadius: '8px', fontWeight: '600', cursor: 'pointer', fontSize: '1rem' }}
+          disabled={loading || isOwnProfile}
+          style={{ padding: '14px', background: '#1F6F8B', color: 'white', border: 'none', borderRadius: '8px', fontWeight: '600', cursor: loading || isOwnProfile ? 'not-allowed' : 'pointer', opacity: isOwnProfile ? 0.5 : 1, fontSize: '1rem' }}
         >
           {loading ? 'Booking...' : 'Confirm Booking'}
         </button>

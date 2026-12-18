@@ -1,0 +1,53 @@
+# Database
+
+PostgreSQL on Supabase. Schema changes live in `supabase/migrations/` and are
+applied in numeric order through the Supabase SQL Editor (or `supabase db push`).
+
+## Tables
+
+| Table | Purpose |
+| --- | --- |
+| `profiles` | One row per user (customer or tradesperson): name, role, trade, location, verification and availability flags. |
+| `bookings` | A customer's job request to a tradesperson. Holds service, description, location, date, status and amount. |
+| `reviews` | One review per completed booking: rating 1 to 5 and an optional comment. |
+| `messages` | Chat messages between the customer and tradesperson on one booking. |
+| `estimates`, `estimate_items` | Quotes a tradesperson prepares for a booking. |
+| `invoices`, `invoice_items` | Invoices, optionally created from an estimate. |
+| `document_sequences` | Per-tradesperson counters for estimate and invoice numbers. |
+
+## Booking status flow
+
+See `ADR-001-Booking-State-Machine.md`.
+
+`pending` to `accepted` or `declined`, then `accepted` to `awaiting_confirmation`
+(tradesperson), then `awaiting_confirmation` to `completed` (customer).
+A database trigger (`enforce_booking_status_transition_trigger`, migration 007)
+enforces who may make each change.
+
+## Access rules (Row Level Security)
+
+| Table | Read | Write |
+| --- | --- | --- |
+| `profiles` | Everyone, including logged-out visitors (tradespeople are browsed publicly) | A user may insert and update only their own row, and only permitted columns (006) |
+| `bookings` | Only the customer and tradesperson on the booking (009) | Customers create pending bookings for available tradespeople; participants may change `status` only, through the trigger (007, 009) |
+| `reviews` | Everyone | The customer on a completed booking may insert one review for it (008) |
+| `messages` | Only the customer and tradesperson on the booking (011) | Participants may send, only while the booking is `accepted` or `awaiting_confirmation`; sender is set by the database; no edits or deletes (011) |
+| estimates, invoices and items | Customer and tradesperson on the booking | Tradesperson only (001) |
+
+## Integrity rules
+
+- A booking's customer and tradesperson must be different users (010).
+- One review per booking and rating between 1 and 5 (008).
+- Booking status can only be one of the allowed values (007).
+
+## Migration log
+
+| File | What it does |
+| --- | --- |
+| 001 to 005 | Estimates, invoices, numbering and the functions that create them |
+| 006 | Restricts which `profiles` columns clients can write |
+| 007 | Booking status rules, insert policy and transition trigger |
+| 008 | Formalises the `reviews` table with constraints and policies |
+| 009 | Enables row security on `profiles` and `bookings` |
+| 010 | Blocks a user from booking themselves |
+| 011 | Booking messages with row security and realtime delivery |

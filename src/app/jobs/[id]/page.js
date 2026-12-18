@@ -5,6 +5,7 @@ import { supabase } from '../../supabaseClient';
 import { useParams, useRouter } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
 import BookingStatusActions from '../../../components/booking/BookingStatusActions';
+import BookingChat from '../../../components/booking/BookingChat';
 
 
 export default function JobDetailsPage() {
@@ -307,6 +308,14 @@ export default function JobDetailsPage() {
           </p>
         </div>
       </div>
+
+      {booking.tradesperson_id && (
+        <BookingChat
+          bookingId={booking.id}
+          bookingStatus={booking.status}
+          currentUserId={user.id}
+        />
+      )}
 
       <div
         style={{

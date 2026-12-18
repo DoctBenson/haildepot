@@ -1,0 +1,29 @@
+# Architecture
+
+## Stack
+
+- Next.js (App Router) and React, JavaScript
+- Supabase: PostgreSQL, Auth and Row Level Security
+- lucide-react for all icons (no emoji or unicode symbols in the UI)
+- Hosting: Vercel
+
+## Layout
+
+- `src/app/` - pages and routes (`login`, `register`, `onboarding`, `tradespeople`, `tradesperson/[id]`, `book/[id]`, `jobs`, `jobs/[id]`, `dashboard/customer`, `dashboard/tradesperson`, `estimates`, `review/[id]`)
+- `src/components/` - shared UI. `booking/BookingStatusActions.js` is the single place where booking status buttons and transitions live; the dashboards and the job page all use it.
+- `src/app/supabaseClient.js` - browser Supabase client
+- `supabase/migrations/` - database schema and security rules
+
+## Security model
+
+The browser talks to Supabase directly using the public anon key, so the
+database is the security boundary, not the UI. Every table has Row Level
+Security, and rules that matter (booking status changes, one review per
+booking, no self-booking) are enforced in the database. UI checks exist only
+to give friendly messages. See `database.md`.
+
+## Conventions
+
+- New database changes go in a new numbered migration, never an edit to an applied one.
+- Status changes go through `BookingStatusActions`, which mirrors the database state machine.
+- Never commit `.env.local`.
