@@ -3,8 +3,9 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../../supabaseClient';
 import { useParams, useRouter } from 'next/navigation';
+import AppShellPage from '../../../components/dashboard/AppShellPage';
 
-export default function EstimateDetailsPage() {
+function EstimateDetailsPageContent() {
   const { id } = useParams();
   const router = useRouter();
 
@@ -1073,5 +1074,13 @@ export default function EstimateDetailsPage() {
       )}
       </div>
     </div>
+  );
+}
+
+export default function EstimateDetailsPage() {
+  return (
+    <AppShellPage title="Estimate">
+      <EstimateDetailsPageContent />
+    </AppShellPage>
   );
 }

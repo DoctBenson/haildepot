@@ -6,8 +6,9 @@ import { supabase } from '../supabaseClient';
 import { useRouter } from 'next/navigation';
 import { MessageCircle } from 'lucide-react';
 import useConversations from '../../lib/useConversations';
+import AppShellPage from '../../components/dashboard/AppShellPage';
 
-export default function JobsPage() {
+function JobsPageContent() {
   const [user, setUser] = useState(null);
   const [profile, setProfile] = useState(null);
   const [bookings, setBookings] = useState([]);
@@ -100,7 +101,7 @@ export default function JobsPage() {
   }
 
   return (
-    <div className="dashboard-content" style={{ padding: '32px 20px' }}>
+    <div className="dashboard-content" style={{ padding: 0 }}>
       <div style={{ marginBottom: '32px' }}>
         <h1
           style={{
@@ -274,5 +275,13 @@ export default function JobsPage() {
         </div>
       )}
     </div>
+  );
+}
+
+export default function JobsPage() {
+  return (
+    <AppShellPage title="Jobs">
+      <JobsPageContent />
+    </AppShellPage>
   );
 }

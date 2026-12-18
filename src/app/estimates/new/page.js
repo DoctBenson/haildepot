@@ -4,6 +4,7 @@ import { Suspense, useEffect, useMemo, useState } from 'react';
 import { supabase } from '../../supabaseClient';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react'
+import AppShellPage from '../../../components/dashboard/AppShellPage';
 
 function NewEstimateForm() {
   const router = useRouter();
@@ -1242,6 +1243,7 @@ function NewEstimateForm() {
 
 export default function NewEstimatePage() {
   return (
+    <AppShellPage title="New Estimate">
     <Suspense
       fallback={
         <div
@@ -1254,5 +1256,6 @@ export default function NewEstimatePage() {
     >
       <NewEstimateForm />
     </Suspense>
+    </AppShellPage>
   );
 }

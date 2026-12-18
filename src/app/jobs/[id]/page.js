@@ -6,9 +6,10 @@ import { useParams, useRouter } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
 import BookingStatusActions from '../../../components/booking/BookingStatusActions';
 import BookingChat from '../../../components/booking/BookingChat';
+import AppShellPage from '../../../components/dashboard/AppShellPage';
 
 
-export default function JobDetailsPage() {
+function JobDetailsPageContent() {
   const { id } = useParams();
   const router = useRouter();
 
@@ -81,7 +82,7 @@ export default function JobDetailsPage() {
 
   if (loading) {
     return (
-      <div className="dashboard-content" style={{ padding: '32px 20px' }}>
+      <div className="dashboard-content" style={{ padding: 0 }}>
         <p style={{ color: '#6B7280' }}>Loading job...</p>
       </div>
     );
@@ -89,7 +90,7 @@ export default function JobDetailsPage() {
 
   if (!user || !booking) {
     return (
-      <div className="dashboard-content" style={{ padding: '32px 20px' }}>
+      <div className="dashboard-content" style={{ padding: 0 }}>
         <h1
           style={{
             margin: '0 0 8px',
@@ -136,7 +137,7 @@ export default function JobDetailsPage() {
     estimate && ['sent', 'approved', 'rejected', 'expired'].includes(estimate.status);
 
   return (
-    <div className="dashboard-content" style={{ padding: '32px 20px' }}>
+    <div className="dashboard-content" style={{ padding: 0 }}>
       <button
         type="button"
         onClick={() => router.push('/jobs')}
@@ -449,5 +450,13 @@ export default function JobDetailsPage() {
         )}
       </div>
     </div>
+  );
+}
+
+export default function JobDetailsPage() {
+  return (
+    <AppShellPage title="Job Details">
+      <JobDetailsPageContent />
+    </AppShellPage>
   );
 }
