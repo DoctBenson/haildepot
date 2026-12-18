@@ -13,6 +13,7 @@
 - `src/components/` - shared UI. `booking/BookingStatusActions.js` is the single place where booking status buttons and transitions live; the dashboards and the job page all use it.
 - `src/app/dashboard/messages/page.js` - the Messages inbox (conversation list and chat pane)
 - `src/lib/useConversations.js` - conversations and unread counts, refreshed in realtime; used by the sidebar, dashboards, jobs list and inbox
+- `src/components/topbar/NotificationBell.js` and `src/lib/useNotifications.js` - the notification bell in the top bar
 - `src/app/supabaseClient.js` - browser Supabase client
 - `supabase/migrations/` - database schema and security rules
 

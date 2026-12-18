@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { Menu } from 'lucide-react';
+import NotificationBell from './NotificationBell';
 
 export default function Topbar({
   title,
@@ -36,6 +37,7 @@ export default function Topbar({
       </div>
 
       <div className="topbar-actions">
+        <NotificationBell />
         {children ?? actions}
         <span className="topbar-user">{userName}</span>
         <button onClick={onLogout} className="topbar-logout">Log out</button>

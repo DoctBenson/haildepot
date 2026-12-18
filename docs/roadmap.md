@@ -10,10 +10,11 @@
 - Row security on profiles, bookings, reviews and financial documents
 - Messaging between customer and tradesperson on each booking
 - Messages inbox, unread counts in the sidebar, and message buttons on booking cards
+- Notification bell for booking and review events
 
 ## High priority
 
-- Notifications for new bookings, acceptances, completion requests and reviews
+- Email, SMS or WhatsApp alerts for important notifications
 
 ## Medium priority
 
