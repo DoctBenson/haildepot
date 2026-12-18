@@ -9,6 +9,7 @@
 - Estimates and invoices
 - Row security on profiles, bookings, reviews and financial documents
 - Messaging between customer and tradesperson on each booking
+- Messages inbox, unread counts in the sidebar, and message buttons on booking cards
 
 ## High priority
 

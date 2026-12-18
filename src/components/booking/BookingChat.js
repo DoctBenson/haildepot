@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { MessageCircle, Send, Lock, AlertTriangle, Loader2 } from 'lucide-react';
 import { supabase } from '../../app/supabaseClient';
+import { notifyMessagesRead } from '../../lib/useConversations';
 
 // Messaging is open while the job is active. After completion (or before the
 // tradesperson accepts) the history stays readable but sending is disabled.
@@ -21,7 +22,13 @@ function formatTime(value) {
   });
 }
 
-export default function BookingChat({ bookingId, bookingStatus, currentUserId }) {
+export default function BookingChat({
+  bookingId,
+  bookingStatus,
+  currentUserId,
+  showHeading = true,
+  embedded = false,
+}) {
   const [messages, setMessages] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
@@ -41,6 +48,19 @@ export default function BookingChat({ bookingId, bookingStatus, currentUserId })
       return [...current, ...fresh].sort((a, b) => a.id - b.id);
     });
   }, []);
+
+  // Tell the database this user has now seen everything in this chat, so the
+  // unread dots and counts elsewhere in the app clear.
+  const markRead = useCallback(async () => {
+    const { error } = await supabase.rpc('mark_booking_messages_read', {
+      p_booking_id: bookingId,
+    });
+    if (error) {
+      console.error('Failed to mark messages as read:', error);
+      return;
+    }
+    notifyMessagesRead();
+  }, [bookingId]);
 
   useEffect(() => {
     let cancelled = false;
@@ -62,6 +82,7 @@ export default function BookingChat({ bookingId, bookingStatus, currentUserId })
         setLoadError('Messages could not be loaded. Please refresh the page.');
       } else {
         setMessages(data || []);
+        if (data && data.length > 0) markRead();
       }
       setLoading(false);
     }
@@ -78,7 +99,16 @@ export default function BookingChat({ bookingId, bookingStatus, currentUserId })
           table: 'messages',
           filter: `booking_id=eq.${bookingId}`,
         },
-        (payload) => addMessages([payload.new])
+        (payload) => {
+          addMessages([payload.new]);
+          // A reply that arrives while this chat is open counts as read.
+          if (
+            payload.new.sender_id !== currentUserId &&
+            document.visibilityState === 'visible'
+          ) {
+            markRead();
+          }
+        }
       )
       .subscribe();
 
@@ -86,7 +116,7 @@ export default function BookingChat({ bookingId, bookingStatus, currentUserId })
       cancelled = true;
       supabase.removeChannel(channel);
     };
-  }, [bookingId, addMessages]);
+  }, [bookingId, currentUserId, addMessages, markRead]);
 
   useEffect(() => {
     const list = listRef.current;
@@ -130,28 +160,34 @@ export default function BookingChat({ bookingId, bookingStatus, currentUserId })
 
   return (
     <div
-      style={{
-        background: 'white',
-        borderRadius: '16px',
-        padding: '24px',
-        border: '1px solid #e5e7eb',
-        marginBottom: '20px',
-      }}
+      style={
+        embedded
+          ? { padding: '16px' }
+          : {
+              background: 'white',
+              borderRadius: '16px',
+              padding: '24px',
+              border: '1px solid #e5e7eb',
+              marginBottom: '20px',
+            }
+      }
     >
-      <h2
-        style={{
-          margin: '0 0 16px',
-          color: '#0B1F2A',
-          fontSize: '1.1rem',
-          fontWeight: '800',
-          display: 'flex',
-          alignItems: 'center',
-          gap: '8px',
-        }}
-      >
-        <MessageCircle size={18} aria-hidden="true" />
-        Messages
-      </h2>
+      {showHeading && (
+        <h2
+          style={{
+            margin: '0 0 16px',
+            color: '#0B1F2A',
+            fontSize: '1.1rem',
+            fontWeight: '800',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px',
+          }}
+        >
+          <MessageCircle size={18} aria-hidden="true" />
+          Messages
+        </h2>
+      )}
 
       <div
         ref={listRef}

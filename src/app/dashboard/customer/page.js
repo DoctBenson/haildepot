@@ -18,6 +18,8 @@ import {
   CalendarDays,
 } from 'lucide-react'
 import BookingStatusActions from '../../../components/booking/BookingStatusActions'
+import MessageLink from '../../../components/booking/MessageLink'
+import useConversations from '../../../lib/useConversations'
 
 export default function CustomerDashboard() {
   const [user, setUser] = useState(null)
@@ -25,6 +27,7 @@ export default function CustomerDashboard() {
   const [bookings, setBookings] = useState([])
   const router = useRouter()
   const [filter, setFilter] = useState('all')
+  const { unreadByBooking } = useConversations()
 
   const recentActivities = [
     {
@@ -314,6 +317,7 @@ export default function CustomerDashboard() {
                       onStatusChange={handleBookingStatusChange}
                       size="compact"
                     />
+                    <MessageLink booking={booking} unread={unreadByBooking[booking.id] || 0} />
                   </div>
                 </div>
               ))}

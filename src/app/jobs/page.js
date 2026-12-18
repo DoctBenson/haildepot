@@ -4,6 +4,8 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { supabase } from '../supabaseClient';
 import { useRouter } from 'next/navigation';
+import { MessageCircle } from 'lucide-react';
+import useConversations from '../../lib/useConversations';
 
 export default function JobsPage() {
   const [user, setUser] = useState(null);
@@ -14,6 +16,7 @@ export default function JobsPage() {
   const [loading, setLoading] = useState(true);
 
   const router = useRouter();
+  const { unreadByBooking } = useConversations();
 
   useEffect(() => {
     async function loadJobs() {
@@ -248,6 +251,24 @@ export default function JobsPage() {
               >
                 {booking.status}
               </span>
+
+              {(unreadByBooking[booking.id] || 0) > 0 && (
+                <span
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    marginLeft: '10px',
+                    color: '#B91C1C',
+                    fontSize: '0.8rem',
+                    fontWeight: '700',
+                  }}
+                >
+                  <MessageCircle size={14} aria-hidden="true" />
+                  {unreadByBooking[booking.id]} new{' '}
+                  {unreadByBooking[booking.id] === 1 ? 'message' : 'messages'}
+                </span>
+              )}
             </Link>
           ))}
         </div>

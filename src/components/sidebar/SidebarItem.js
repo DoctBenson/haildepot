@@ -8,6 +8,7 @@ export default function SidebarItem({
   label,
   href = '#',
   onClick,
+  badge = 0,
 }) {
   const pathname = usePathname();
 
@@ -28,6 +29,15 @@ export default function SidebarItem({
         aria-hidden="true"
       />
       <span>{label}</span>
+      {badge > 0 && (
+        <span
+          className="hd-unread-pill"
+          style={{ marginLeft: 'auto' }}
+          aria-label={`${badge} unread`}
+        >
+          {badge > 99 ? '99+' : badge}
+        </span>
+      )}
     </Link>
   );
 }

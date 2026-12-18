@@ -11,13 +11,16 @@ import {
   Star,
   GraduationCap,
   Settings,
+  MessageCircle,
 } from 'lucide-react';
 
 import SidebarItem from './SidebarItem';
+import useConversations from '../../lib/useConversations';
 
 const customerMenuItems = [
   { label: 'Home', icon: Home, href: '/dashboard/customer' },
   { label: 'Jobs', icon: Briefcase, href: '/jobs' },
+  { label: 'Messages', icon: MessageCircle, href: '/dashboard/messages' },
   { label: 'Marketplace', icon: ShoppingCart, href: '/tradespeople' },
   { label: 'Reviews', icon: Star, href: '/reviews' },
   { label: 'Settings', icon: Settings, href: '/settings' },
@@ -26,6 +29,7 @@ const customerMenuItems = [
 const tradespersonMenuItems = [
   { label: 'Home', icon: Home, href: '/dashboard/tradesperson' },
   { label: 'Jobs', icon: Briefcase, href: '/jobs' },
+  { label: 'Messages', icon: MessageCircle, href: '/dashboard/messages' },
   { label: 'Customers', icon: Users, href: '/customers' },
   { label: 'Estimates & Invoices', icon: FileText, href: '/estimates' },
   { label: 'Marketplace', icon: ShoppingCart, href: '/tradespeople' },
@@ -42,6 +46,7 @@ export default function Sidebar({
   onLogout,
 }) {
   const navigationRef = useRef(null);
+  const { unreadTotal } = useConversations({ enabled: Boolean(role) });
 
   const handleItemClick = () => onClose?.();
 
@@ -110,6 +115,7 @@ export default function Sidebar({
             <SidebarItem
               key={item.label}
               {...item}
+              badge={item.label === 'Messages' ? unreadTotal : 0}
               onClick={handleItemClick}
             />
           ))}

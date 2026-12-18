@@ -350,3 +350,30 @@ button, input, select, textarea { font: inherit; }
     padding: 40px 20px;
   }
 }
+
+/* Messages inbox and unread indicators */
+.hd-inbox { display: grid; grid-template-columns: minmax(280px, 340px) minmax(0, 1fr); gap: 16px; align-items: start; }
+.hd-inbox-list, .hd-inbox-thread { background: #fff; border: 1px solid #e5e7eb; border-radius: 16px; overflow: hidden; }
+.hd-inbox-list { max-height: 640px; overflow-y: auto; }
+.hd-inbox-thread { display: flex; flex-direction: column; min-height: 420px; }
+.hd-inbox-item { display: flex; gap: 12px; align-items: flex-start; width: 100%; padding: 14px 16px; border: 0; border-bottom: 1px solid #f3f4f6; background: #fff; text-align: left; cursor: pointer; font: inherit; }
+.hd-inbox-item:hover, .hd-inbox-item:focus-visible { background: #f9fafb; }
+.hd-inbox-item.is-active { background: #EAF4F7; }
+.hd-inbox-avatar { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; flex-shrink: 0; border-radius: 50%; background: #1F6F8B; color: #fff; font-weight: 800; }
+.hd-inbox-thread-header { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-bottom: 1px solid #e5e7eb; }
+.hd-inbox-back { display: none; align-items: center; justify-content: center; width: 40px; height: 40px; border: 0; border-radius: 10px; background: transparent; color: #0B1F2A; cursor: pointer; }
+.hd-inbox-back:hover, .hd-inbox-back:focus-visible { background: #f3f4f6; }
+.hd-inbox-back-link { padding: 10px 16px; border: 0; border-radius: 8px; background: #1F6F8B; color: #fff; font-weight: 700; cursor: pointer; }
+.hd-unread-pill { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: #1F6F8B; color: #fff; font-size: 0.7rem; font-weight: 800; flex-shrink: 0; }
+.hd-unread-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #DC2626; }
+.hd-message-link { position: relative; display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border: 1px solid #1F6F8B; border-radius: 8px; background: #fff; color: #1F6F8B; font-size: 0.8rem; font-weight: 600; text-decoration: none; }
+.hd-message-link:hover, .hd-message-link:focus-visible { background: #EAF4F7; }
+.hd-message-link.has-unread { border-color: #DC2626; color: #B91C1C; }
+
+@media (max-width: 800px) {
+  .hd-inbox { grid-template-columns: minmax(0, 1fr); }
+  .hd-inbox.has-selection .hd-inbox-list { display: none; }
+  .hd-inbox:not(.has-selection) .hd-inbox-thread { display: none; }
+  .hd-inbox-back { display: inline-flex; }
+  .hd-inbox-list { max-height: none; }
+}

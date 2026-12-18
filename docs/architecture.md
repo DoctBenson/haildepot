@@ -11,6 +11,8 @@
 
 - `src/app/` - pages and routes (`login`, `register`, `onboarding`, `tradespeople`, `tradesperson/[id]`, `book/[id]`, `jobs`, `jobs/[id]`, `dashboard/customer`, `dashboard/tradesperson`, `estimates`, `review/[id]`)
 - `src/components/` - shared UI. `booking/BookingStatusActions.js` is the single place where booking status buttons and transitions live; the dashboards and the job page all use it.
+- `src/app/dashboard/messages/page.js` - the Messages inbox (conversation list and chat pane)
+- `src/lib/useConversations.js` - conversations and unread counts, refreshed in realtime; used by the sidebar, dashboards, jobs list and inbox
 - `src/app/supabaseClient.js` - browser Supabase client
 - `supabase/migrations/` - database schema and security rules
 

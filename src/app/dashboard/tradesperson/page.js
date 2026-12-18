@@ -3,6 +3,8 @@ import StatsCard from '../../../components/dashboard/StatsCard'
 import DashboardPage from '../../../components/dashboard/DashboardPage'
 import RecentActivity from '../../../components/dashboard/RecentActivity'
 import BookingStatusActions from '../../../components/booking/BookingStatusActions'
+import MessageLink from '../../../components/booking/MessageLink'
+import useConversations from '../../../lib/useConversations'
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../../supabaseClient'
 import { useRouter } from 'next/navigation'
@@ -28,6 +30,7 @@ export default function TradespersonDashboard() {
   const [isLoading, setIsLoading] = useState(true)
   const [loadError, setLoadError] = useState('')
   const router = useRouter()
+  const { unreadByBooking } = useConversations()
   const getData = useCallback(async () => {
     setIsLoading(true)
     setLoadError('')
@@ -414,7 +417,7 @@ export default function TradespersonDashboard() {
                   </p>
                   <p style={{ margin: '0 0 16px', color: '#6B7280', fontSize: '0.85rem', overflowWrap: 'anywhere' }}>{booking.description}</p>
 
-                  <div style={{ marginTop: '4px' }}>
+                  <div style={{ marginTop: '4px', display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
                     <BookingStatusActions
                       booking={booking}
                       currentUserId={user?.id}
@@ -424,6 +427,7 @@ export default function TradespersonDashboard() {
                         )
                       }
                     />
+                    <MessageLink booking={booking} unread={unreadByBooking[booking.id] || 0} />
                   </div>
                 </div>
               ))}

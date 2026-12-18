@@ -11,6 +11,7 @@ applied in numeric order through the Supabase SQL Editor (or `supabase db push`)
 | `bookings` | A customer's job request to a tradesperson. Holds service, description, location, date, status and amount. |
 | `reviews` | One review per completed booking: rating 1 to 5 and an optional comment. |
 | `messages` | Chat messages between the customer and tradesperson on one booking. |
+| `booking_message_reads` | Per user and booking, the last message that user has read. Drives unread counts. |
 | `estimates`, `estimate_items` | Quotes a tradesperson prepares for a booking. |
 | `invoices`, `invoice_items` | Invoices, optionally created from an estimate. |
 | `document_sequences` | Per-tradesperson counters for estimate and invoice numbers. |
@@ -32,6 +33,7 @@ enforces who may make each change.
 | `bookings` | Only the customer and tradesperson on the booking (009) | Customers create pending bookings for available tradespeople; participants may change `status` only, through the trigger (007, 009) |
 | `reviews` | Everyone | The customer on a completed booking may insert one review for it (008) |
 | `messages` | Only the customer and tradesperson on the booking (011) | Participants may send, only while the booking is `accepted` or `awaiting_confirmation`; sender is set by the database; no edits or deletes (011) |
+| `booking_message_reads` | Only your own markers (012) | You can create and move forward only your own markers, on bookings you are part of (012) |
 | estimates, invoices and items | Customer and tradesperson on the booking | Tradesperson only (001) |
 
 ## Integrity rules
@@ -51,3 +53,4 @@ enforces who may make each change.
 | 009 | Enables row security on `profiles` and `bookings` |
 | 010 | Blocks a user from booking themselves |
 | 011 | Booking messages with row security and realtime delivery |
+| 012 | Unread tracking: read markers, `mark_booking_messages_read()` and `list_my_conversations()` |
