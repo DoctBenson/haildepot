@@ -20,7 +20,7 @@
 ## Medium priority
 
 - Payments (mobile money and cards suited to Ghana)
-- Admin dashboard, including tradesperson verification
+- Admin dashboard, tradesperson verification and user reports: built (migration 015). Still to add: block users, suspend accounts, audit log
 - Analytics
 - Search improvements (filters by trade, area and rating)
 

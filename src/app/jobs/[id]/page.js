@@ -6,6 +6,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
 import BookingStatusActions from '../../../components/booking/BookingStatusActions';
 import BookingChat from '../../../components/booking/BookingChat';
+import ReportButton from '../../../components/booking/ReportButton';
 import AppShellPage from '../../../components/dashboard/AppShellPage';
 
 
@@ -317,6 +318,16 @@ function JobDetailsPageContent() {
           currentUserId={user.id}
         />
       )}
+
+      <div style={{ marginBottom: '20px' }}>
+        {booking.tradesperson_id && booking.customer_id && (
+          <ReportButton
+            bookingId={booking.id}
+            reportedUserId={isTradesperson ? booking.customer_id : booking.tradesperson_id}
+            reportedLabel={isTradesperson ? 'the customer' : 'the tradesperson'}
+          />
+        )}
+      </div>
 
       <div
         style={{

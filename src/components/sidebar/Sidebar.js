@@ -12,10 +12,13 @@ import {
   GraduationCap,
   Settings,
   MessageCircle,
+  BadgeCheck,
+  ShieldAlert,
 } from 'lucide-react';
 
 import SidebarItem from './SidebarItem';
 import useConversations from '../../lib/useConversations';
+import useIsAdmin from '../../lib/useIsAdmin';
 
 const customerMenuItems = [
   { label: 'Home', icon: Home, href: '/dashboard/customer' },
@@ -34,6 +37,7 @@ const tradespersonMenuItems = [
   { label: 'Estimates & Invoices', icon: FileText, href: '/estimates' },
   { label: 'Marketplace', icon: ShoppingCart, href: '/tradespeople' },
   { label: 'Reviews', icon: Star, href: '/reviews' },
+  { label: 'Verification', icon: BadgeCheck, href: '/dashboard/verification' },
   { label: 'Academy', icon: GraduationCap, href: '/academy' },
   { label: 'Settings', icon: Settings, href: '/settings' },
 ];
@@ -50,10 +54,16 @@ export default function Sidebar({
 
   const handleItemClick = () => onClose?.();
 
-  const menuItems =
+  const { isAdmin } = useIsAdmin();
+
+  const baseItems =
     role === 'tradesperson'
       ? tradespersonMenuItems
       : customerMenuItems;
+
+  const menuItems = isAdmin
+    ? [...baseItems, { label: 'Admin', icon: ShieldAlert, href: '/dashboard/admin' }]
+    : baseItems;
 
   const trapFocus = (event) => {
     if (!isDrawer || !isOpen || event.key !== 'Tab') return;

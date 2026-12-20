@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { supabase } from '../app/supabaseClient';
 
 const PAGE_SIZE = 30;
-const COLUMNS = 'id, type, title, body, booking_id, read_at, created_at';
+const COLUMNS = 'id, type, title, body, booking_id, link, read_at, created_at';
 
 /**
  * The signed-in user's latest notifications, with an unread count. New ones

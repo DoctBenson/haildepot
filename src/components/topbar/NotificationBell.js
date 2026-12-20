@@ -11,6 +11,9 @@ import {
   ShieldCheck,
   Star,
   CheckCheck,
+  BadgeCheck,
+  ShieldAlert,
+  Flag,
 } from 'lucide-react';
 import useNotifications from '../../lib/useNotifications';
 
@@ -21,6 +24,12 @@ const TYPE_STYLES = {
   work_finished: { icon: Hammer, color: '#7E22CE', background: '#F3E8FF' },
   job_completed: { icon: ShieldCheck, color: '#166534', background: '#DCFCE7' },
   review_received: { icon: Star, color: '#B45309', background: '#FEF3C7' },
+  verification_submitted: { icon: BadgeCheck, color: '#1D4ED8', background: '#DBEAFE' },
+  verification_approved: { icon: BadgeCheck, color: '#166534', background: '#DCFCE7' },
+  verification_rejected: { icon: XCircle, color: '#B91C1C', background: '#FEE2E2' },
+  verification_revoked: { icon: ShieldAlert, color: '#B91C1C', background: '#FEE2E2' },
+  report_filed: { icon: Flag, color: '#B45309', background: '#FEF3C7' },
+  report_update: { icon: Flag, color: '#166534', background: '#DCFCE7' },
 };
 
 const FALLBACK_STYLE = { icon: Bell, color: '#4B5563', background: '#F3F4F6' };
@@ -74,7 +83,8 @@ export default function NotificationBell() {
   function openNotification(item) {
     if (!item.read_at) markRead(item.id);
     setOpen(false);
-    if (item.booking_id) router.push(`/jobs/${item.booking_id}`);
+    if (item.link) router.push(item.link);
+    else if (item.booking_id) router.push(`/jobs/${item.booking_id}`);
   }
 
   return (

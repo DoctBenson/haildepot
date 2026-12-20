@@ -36,6 +36,9 @@ enforces who may make each change.
 | `messages` | Only the customer and tradesperson on the booking (011) | Participants may send, only while the booking is `accepted` or `awaiting_confirmation`; sender is set by the database; no edits or deletes (011) |
 | `booking_message_reads` | Only your own markers (012) | You can create and move forward only your own markers, on bookings you are part of (012) |
 | `notifications` | Only your own (013) | Created only by database triggers; a user may only mark their own as read (013) |
+| `admins` | Only your own row (015) | Nobody from the browser; added by hand in Supabase (015) |
+| `verification_requests` | The owner and admins (015) | A tradesperson may submit one for themselves; decisions only through `review_verification()` (015) |
+| `reports` | The reporter and admins (015) | A booking participant may report the other party; decisions only through `resolve_report()` (015) |
 | estimates, invoices and items | Customer and tradesperson on the booking | Tradesperson only (001) |
 
 ## Integrity rules
@@ -59,3 +62,4 @@ enforces who may make each change.
 | 012 | Unread tracking: read markers, `mark_booking_messages_read()` and `list_my_conversations()` |
 | 013 | Notifications table and the triggers that create them (new request, accepted, declined, work finished, completed, review received) |
 | 014 | Customer profiles made private, `bookings.created_at`, and rate limits on messages and bookings |
+| 015 | Admins, verification requests with a private document bucket, user reports, admin-only review functions, `notifications.link` |

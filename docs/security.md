@@ -41,7 +41,15 @@ avoid `--force` unless the change has been tested.
 
 ## Still to do
 
-- Report and block users, and a moderation queue (planned with the admin dashboard)
+- Block users and suspend accounts (reporting and the moderation queue exist since 015)
 - Error monitoring
 - Automated tests
 - Confirm the Supabase plan's backup and point-in-time recovery coverage before launch
+
+## Admins and verification (015)
+
+- Admins are rows in `public.admins`. The browser cannot write that table; the owner adds an admin by hand in the Supabase SQL Editor.
+- Every admin action runs through a database function that checks `is_admin()` first: `review_verification`, `revoke_verification`, `resolve_report`, `admin_overview`. The Admin page only hides itself from non-admins; the database enforces the rule.
+- ID photos and work photos are in the private `verification-docs` bucket (5 MB, JPG/PNG/WebP). A file can only be uploaded into a folder named after the uploader, and only the uploader and admins can read it. Admins view files through links that expire after 5 minutes.
+- Admins can read a chat only when a report exists for that job.
+- Reports: only participants of a booking can report the other person; at most 5 per day.
