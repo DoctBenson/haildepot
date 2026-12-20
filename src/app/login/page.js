@@ -289,7 +289,7 @@ export default function LoginPage() {
       </button>
 
       <p style={{ marginTop: '20px', textAlign: 'center', color: '#6B7280' }}>
-        Don't have an account?{' '}
+        Don&apos;t have an account?{' '}
         <Link href="/register" style={{ color: '#1F6F8B' }}>
           Sign up
         </Link>

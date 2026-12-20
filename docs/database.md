@@ -30,7 +30,7 @@ enforces who may make each change.
 
 | Table | Read | Write |
 | --- | --- | --- |
-| `profiles` | Everyone, including logged-out visitors (tradespeople are browsed publicly) | A user may insert and update only their own row, and only permitted columns (006) |
+| `profiles` | Tradesperson profiles: everyone. Any profile: its owner, and the other person on a shared booking (014) | A user may insert and update only their own row, and only permitted columns (006) |
 | `bookings` | Only the customer and tradesperson on the booking (009) | Customers create pending bookings for available tradespeople; participants may change `status` only, through the trigger (007, 009) |
 | `reviews` | Everyone | The customer on a completed booking may insert one review for it (008) |
 | `messages` | Only the customer and tradesperson on the booking (011) | Participants may send, only while the booking is `accepted` or `awaiting_confirmation`; sender is set by the database; no edits or deletes (011) |
@@ -41,6 +41,7 @@ enforces who may make each change.
 ## Integrity rules
 
 - A booking's customer and tradesperson must be different users (010).
+- Rate limits: 20 messages per minute and 300 per hour; 10 bookings per hour and 30 per day (014).
 - One review per booking and rating between 1 and 5 (008).
 - Booking status can only be one of the allowed values (007).
 
@@ -57,3 +58,4 @@ enforces who may make each change.
 | 011 | Booking messages with row security and realtime delivery |
 | 012 | Unread tracking: read markers, `mark_booking_messages_read()` and `list_my_conversations()` |
 | 013 | Notifications table and the triggers that create them (new request, accepted, declined, work finished, completed, review received) |
+| 014 | Customer profiles made private, `bookings.created_at`, and rate limits on messages and bookings |

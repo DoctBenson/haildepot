@@ -11,6 +11,7 @@
 - Messaging between customer and tradesperson on each booking
 - Messages inbox, unread counts in the sidebar, and message buttons on booking cards
 - Notification bell for booking and review events
+- Security pass: dependency fixes, security headers, rate limits, private customer profiles, CI
 
 ## High priority
 

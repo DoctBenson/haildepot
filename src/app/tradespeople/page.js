@@ -4,7 +4,7 @@ import { useEffect, useState, Suspense } from 'react'
 import { supabase } from '../supabaseClient'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
-import { MapPin, Wrench, Star, BadgeCheck } from 'lucide-react'
+import { MapPin, Wrench, Star, BadgeCheck, ArrowLeft } from 'lucide-react'
 function detectTrade(query) {
   const q = query.toLowerCase()
 
@@ -75,22 +75,18 @@ function TradespeopleContent() {
   const [tradespeople, setTradespeople] = useState([])
   const [ratingsByTradesperson, setRatingsByTradesperson] = useState({})
   const [loading, setLoading] = useState(true)
-  const [filter, setFilter] = useState('All')
-  const [search, setSearch] = useState('')
   const router = useRouter()
   const searchParams = useSearchParams()
-
-  useEffect(() => {
+  // The starting filter comes from the link that brought the user here
+  // (?service=... or ?q=...), so it is worked out once instead of in an effect.
+  const [filter, setFilter] = useState(() => {
     const service = searchParams.get('service')
     const query = searchParams.get('q')
-
-    if (service) {
-      setFilter(service)
-    } else if (query) {
-      const detected = detectTrade(query)
-      if (detected) setFilter(detected)
-    }
-  }, [searchParams])
+    if (service) return service
+    if (query) return detectTrade(query) || 'All'
+    return 'All'
+  })
+  const [search, setSearch] = useState('')
 
   useEffect(() => {
     let cancelled = false
@@ -193,7 +189,10 @@ function TradespeopleContent() {
           </span>
         </Link>
         <Link href="/dashboard/customer" style={{ color: '#1F6F8B', textDecoration: 'none', fontWeight: '600', fontSize: '0.9rem' }}>
-          ← Back to Dashboard
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+            <ArrowLeft size={16} aria-hidden="true" />
+            Back to Dashboard
+          </span>
         </Link>
       </nav>
 

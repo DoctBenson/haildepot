@@ -53,7 +53,7 @@ export default function Home() {
             What do you need done?
           </h2>
           <p style={{ fontSize: '1.15rem', color: '#EAF4F7', marginBottom: '32px', textAlign: 'center' }}>
-            Describe your problem — we'll find the right person
+            Describe your problem — we&apos;ll find the right person
           </p>
 
           <div style={{ maxWidth: '560px', margin: '0 auto', display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
@@ -234,7 +234,7 @@ export default function Home() {
               margin: '0 auto 50px',
             }}
           >
-            Whether you're looking for a trusted professional or growing your
+            Whether you&apos;re looking for a trusted professional or growing your
             trade business, HailDepot is built for you.
           </p>
 
@@ -268,7 +268,7 @@ export default function Home() {
                   marginBottom: '12px',
                 }}
               >
-                I'm looking for a tradesperson
+                I&apos;m looking for a tradesperson
               </h3>
 
               <p

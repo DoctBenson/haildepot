@@ -63,7 +63,14 @@ export default function BookPage({ params }) {
     })
 
     if (error) {
-      setError(error.message)
+      console.error('Failed to create booking:', error)
+      if (error.message?.includes('rate_limit')) {
+        setError(error.message.replace(/^.*rate_limit:\s*/, ''))
+      } else if (error.message?.includes('bookings_customer_not_tradesperson_check')) {
+        setError('You cannot book yourself. Use a separate customer account to book a job.')
+      } else {
+        setError('Your booking could not be created. Please try again.')
+      }
       setLoading(false)
       return
     }

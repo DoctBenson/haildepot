@@ -13,7 +13,10 @@ export default function DashboardPage({
   const { openNavigation, isNavigationOpen, setLogoutHandler, setNavigationTriggerRef } = useDashboardShell();
   const logoutHandlerRef = useRef(onLogout);
   const navigationTriggerRef = useRef(null);
-  logoutHandlerRef.current = onLogout;
+
+  useEffect(() => {
+    logoutHandlerRef.current = onLogout;
+  });
 
   useEffect(() => {
     setLogoutHandler(() => () => logoutHandlerRef.current?.());

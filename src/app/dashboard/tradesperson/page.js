@@ -17,6 +17,7 @@ import {
   Star,
   Clock3,
   MapPin,
+  ArrowRight,
 } from 'lucide-react'
 
 export default function TradespersonDashboard() {
@@ -364,7 +365,7 @@ export default function TradespersonDashboard() {
               }}
             >
               View all bookings
-              <span aria-hidden="true">→</span>
+              <ArrowRight size={16} aria-hidden="true" />
             </Link>
           </div>
 

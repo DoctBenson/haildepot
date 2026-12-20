@@ -144,7 +144,11 @@ export default function BookingChat({
 
     if (error) {
       console.error('Failed to send message:', error);
-      setSendError('Your message could not be sent. Please try again.');
+      setSendError(
+        error.message?.includes('rate_limit')
+          ? 'You are sending messages too quickly. Please wait a moment and try again.'
+          : 'Your message could not be sent. Please try again.'
+      );
       return;
     }
 
