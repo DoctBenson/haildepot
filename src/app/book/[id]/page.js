@@ -5,6 +5,7 @@ import { supabase } from '../../supabaseClient'
 import { useRouter } from 'next/navigation'
 import { MapPin, AlertTriangle } from 'lucide-react'
 import { use } from 'react'
+import { loginHref } from '../../../lib/returnTo'
 
 export default function BookPage({ params }) {
   const { id } = use(params)
@@ -23,7 +24,7 @@ export default function BookPage({ params }) {
     async function getData() {
       const { data: { user } } = await supabase.auth.getUser()
       if (!user) {
-        router.push('/login')
+        router.push(loginHref(`/book/${id}`))
         return
       }
       setUser(user)

@@ -14,11 +14,14 @@
 - Security pass: dependency fixes, security headers, rate limits, private customer profiles, CI
 - Admin dashboard, tradesperson verification and user reports (migration 015)
 - Design foundation: tokens, shared components, toasts, enforced CSP (docs/branding.md)
+- Return-to-where-you-were after login or sign-up (`src/lib/returnTo.js`); home page and tradesperson profile redesigned; role-aware dashboards (customer 'Book again', tradesperson 'Today' and profile completeness)
 - Tradespeople page redesign: search, trade chips, area, rating and verified filters, sorting, 'worked with you'; customer home search box
 
 ## High priority
 
-- Design system rollout, page by page: tradesperson profile and public home page, then dashboards, jobs and messages
+- Design system rollout, page by page: dashboards (restyle), jobs and messages, login and register pages
+- Saved tradespeople (heart) and a public work gallery on profiles
+- Destination-first booking: describe the job first, create the account at the last step
 - Products Marketplace (fixtures and materials, linked to estimates): after payments; shown as "Soon" in the sidebar
 - Build the Reviews and Settings pages (shown as "Soon" in the sidebar); later Customers and Academy
 

@@ -22,6 +22,7 @@ import BookingStatusActions from '../../../components/booking/BookingStatusActio
 import MessageLink from '../../../components/booking/MessageLink'
 import useConversations from '../../../lib/useConversations'
 import Button from '../../../components/ui/Button'
+import BookAgain from '../../../components/dashboard/BookAgain'
 
 export default function CustomerDashboard() {
   const [user, setUser] = useState(null)
@@ -208,6 +209,8 @@ export default function CustomerDashboard() {
               Find a tradesperson
             </Button>
           </form>
+
+          <BookAgain bookings={bookings} />
           <div className="dashboard-service-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: '16px' }}>
             {[
 

@@ -4,13 +4,9 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../../supabaseClient'
 import { ensureUserProfile } from '../../../lib/onboarding'
+import { resolveDestination } from '../../../lib/returnTo'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
-
-const DASHBOARD_ROUTES = {
-  customer: '/dashboard/customer',
-  tradesperson: '/dashboard/tradesperson',
-}
 
 export default function AuthCallback() {
   const router = useRouter()
@@ -90,7 +86,7 @@ export default function AuthCallback() {
           return
         }
 
-        const destination = DASHBOARD_ROUTES[result.profile?.role]
+        const destination = resolveDestination(result.profile?.role)
 
         if (!destination) {
           throw new Error(

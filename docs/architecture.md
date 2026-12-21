@@ -30,3 +30,9 @@ to give friendly messages. See `database.md`.
 - New database changes go in a new numbered migration, never an edit to an applied one.
 - Status changes go through `BookingStatusActions`, which mirrors the database state machine.
 - Never commit `.env.local`.
+
+## Signing in and returning to the page you wanted
+
+`src/lib/returnTo.js` keeps the page a visitor wanted (for example `/book/ID`) in the `?next=` link and in sessionStorage, so it survives Google sign-in and the email confirmation page. Only in-app paths are accepted (never full web addresses, never login or register pages, never the other role's dashboard), and the saved value expires after 30 minutes. Login, register, onboarding and the auth callback all end by calling `resolveDestination(role)`.
+
+`src/components/dashboard/AdaptiveShell.js` lets one page serve both audiences: signed-in users see the sidebar and top bar, visitors see a simple public header. The tradespeople list and tradesperson profiles use it.

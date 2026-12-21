@@ -6,10 +6,7 @@ import { ensureUserProfile } from '../../lib/onboarding'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 
-const DASHBOARD_ROUTES = {
-  customer: '/dashboard/customer',
-  tradesperson: '/dashboard/tradesperson',
-}
+import { resolveDestination } from '../../lib/returnTo'
 
 const TRADES = [
   'Plumber',
@@ -79,7 +76,7 @@ export default function OnboardingPage() {
         if (cancelled) return
 
         if (!result.needsOnboarding) {
-          const destination = DASHBOARD_ROUTES[result.profile?.role]
+          const destination = resolveDestination(result.profile?.role)
 
           if (!destination) {
             throw new Error(
@@ -171,7 +168,7 @@ export default function OnboardingPage() {
         )
       }
 
-      const destination = DASHBOARD_ROUTES[result.profile.role]
+      const destination = resolveDestination(result.profile.role)
 
       if (!destination) {
         throw new Error(

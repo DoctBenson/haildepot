@@ -1,8 +1,9 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { supabase } from '../supabaseClient'
 import { ensureUserProfile } from '../../lib/onboarding'
+import { loginHref, readNextFromUrl, rememberNext, resolveDestination } from '../../lib/returnTo'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { Eye, EyeOff, CheckCircle2, Mail } from 'lucide-react'
@@ -21,7 +22,26 @@ export default function RegisterPage() {
   const [showPassword, setShowPassword] = useState(false)
   const [confirmationSent, setConfirmationSent] = useState(false)
 
+  const [next, setNext] = useState('')
+
   const router = useRouter()
+
+  // Remember the page the visitor wanted, and pre-select a role when the link
+  // says which one (for example from the home page).
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      const wanted = readNextFromUrl()
+      if (wanted) {
+        rememberNext(wanted)
+        setNext(wanted)
+      }
+      const presetRole = new URLSearchParams(window.location.search).get('role')
+      if (presetRole === 'customer' || presetRole === 'tradesperson') {
+        setRole(presetRole)
+      }
+    }, 0)
+    return () => clearTimeout(timer)
+  }, [])
 
   async function handleRegister(event) {
     event.preventDefault()
@@ -97,11 +117,7 @@ export default function RegisterPage() {
           return
         }
 
-        router.replace(
-          result.profile.role === 'tradesperson'
-            ? '/dashboard/tradesperson'
-            : '/dashboard/customer'
-        )
+        router.replace(resolveDestination(result.profile.role))
         return
       }
 
@@ -415,7 +431,7 @@ export default function RegisterPage() {
 
       <p style={{ marginTop: '24px', textAlign: 'center', color: '#6B7280' }}>
         Already have an account?{' '}
-        <Link href="/login" style={{ color: '#1F6F8B', fontWeight: '600' }}>
+        <Link href={loginHref(next)} style={{ color: '#1F6F8B', fontWeight: '600' }}>
           Login
         </Link>
       </p>

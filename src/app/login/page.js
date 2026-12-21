@@ -1,17 +1,13 @@
 
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { supabase } from '../supabaseClient'
 import { ensureUserProfile } from '../../lib/onboarding'
+import { readNextFromUrl, registerHref, rememberNext, resolveDestination } from '../../lib/returnTo'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { UserRound, Wrench, Eye, EyeOff } from 'lucide-react'
-
-const DASHBOARD_ROUTES = {
-  customer: '/dashboard/customer',
-  tradesperson: '/dashboard/tradesperson',
-}
 
 export default function LoginPage() {
   const [email, setEmail] = useState('')
@@ -21,7 +17,21 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false)
   const [selectedRole, setSelectedRole] = useState('')
 
+  const [next, setNext] = useState('')
+
   const router = useRouter()
+
+  // Remember the page the visitor wanted, so we can return them to it.
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      const wanted = readNextFromUrl()
+      if (wanted) {
+        rememberNext(wanted)
+        setNext(wanted)
+      }
+    }, 0)
+    return () => clearTimeout(timer)
+  }, [])
 
   async function handleLogin(event) {
     event.preventDefault()
@@ -60,7 +70,7 @@ export default function LoginPage() {
         return
       }
 
-      const destination = DASHBOARD_ROUTES[result.profile?.role]
+      const destination = resolveDestination(result.profile?.role)
 
       if (!destination) {
         setError('Your account has an invalid role. Please contact support.')
@@ -290,7 +300,7 @@ export default function LoginPage() {
 
       <p style={{ marginTop: '20px', textAlign: 'center', color: '#6B7280' }}>
         Don&apos;t have an account?{' '}
-        <Link href="/register" style={{ color: '#1F6F8B' }}>
+        <Link href={registerHref(next)} style={{ color: '#1F6F8B' }}>
           Sign up
         </Link>
       </p>

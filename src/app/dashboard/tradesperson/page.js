@@ -4,6 +4,7 @@ import DashboardPage from '../../../components/dashboard/DashboardPage'
 import RecentActivity from '../../../components/dashboard/RecentActivity'
 import BookingStatusActions from '../../../components/booking/BookingStatusActions'
 import MessageLink from '../../../components/booking/MessageLink'
+import TradespersonToday from '../../../components/dashboard/TradespersonToday'
 import useConversations from '../../../lib/useConversations'
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../../supabaseClient'
@@ -293,6 +294,8 @@ export default function TradespersonDashboard() {
             View My Profile
           </Link>
         </div>
+
+        <TradespersonToday profile={profile} userId={user?.id} bookings={bookings} />
 
         <div className="dashboard-stats-grid">
           <StatsCard
