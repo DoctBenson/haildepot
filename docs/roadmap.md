@@ -42,3 +42,8 @@
 - AI recommendations
 - Mobile apps
 - Multi-country expansion
+
+## App shell (in progress)
+
+- Done: bottom tab bar on phones and tablets (customer: Explore, Saved, Jobs, Messages, Profile; tradesperson: Today, Jobs, Messages, Estimates, Profile), logged-out pages for Jobs, Messages, Saved and Profile, saved tradespeople, installable app basics (manifest and icons).
+- Next: Explore redesign (search pill, sideways rows), work gallery, destination-first booking, Help and Legal rows once contact details and legal text exist.

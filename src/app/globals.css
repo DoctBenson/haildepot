@@ -499,3 +499,39 @@ button, input, select, textarea { font: inherit; }
 .sidebar-item.is-soon { cursor: default; color: var(--hd-muted); opacity: 0.75; }
 .sidebar-item.is-soon:hover { background: transparent; color: var(--hd-muted); }
 .hd-soon-pill { margin-left: auto; padding: 2px 8px; border-radius: 999px; background: #F3F4F6; color: var(--hd-muted); font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+
+/* ====================== BOTTOM TAB BAR (phones and tablets) ====================== */
+.hd-tabbar { display: none; }
+.hd-save-button {
+  position: absolute; top: 12px; right: 12px; z-index: 2;
+  width: 38px; height: 38px; border-radius: 50%; border: 0; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: rgba(255, 255, 255, 0.95); color: var(--hd-muted);
+  box-shadow: var(--hd-shadow-sm); transition: transform 120ms ease, color 120ms ease;
+}
+.hd-save-button:hover { color: var(--hd-danger); }
+.hd-save-button:active { transform: scale(0.92); }
+.hd-save-button[aria-pressed='true'] { color: var(--hd-danger); }
+
+@media (max-width: 1100px) {
+  .hd-tabbar {
+    display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+    background: var(--hd-surface); border-top: 1px solid var(--hd-border);
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+    box-shadow: 0 -4px 16px rgba(11, 31, 42, 0.06);
+  }
+  .hd-tab {
+    flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 3px;
+    padding: 6px 2px; text-decoration: none; color: var(--hd-muted); border-radius: var(--hd-radius-sm);
+  }
+  .hd-tab-label { font-size: 0.7rem; font-weight: 600; white-space: nowrap; }
+  .hd-tab.is-active { color: var(--hd-primary); }
+  .hd-tab-icon { position: relative; display: inline-flex; }
+  .hd-tab-badge {
+    position: absolute; top: -4px; right: -9px; min-width: 17px; height: 17px; padding: 0 4px;
+    border-radius: 999px; background: #DC2626; color: #fff; font-size: 0.66rem; font-weight: 700;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  body.has-tabbar { padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
+  body.has-tabbar .hd-toast-region { bottom: calc(80px + env(safe-area-inset-bottom)); }
+}

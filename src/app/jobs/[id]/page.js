@@ -6,6 +6,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
 import BookingStatusActions from '../../../components/booking/BookingStatusActions';
 import BookingChat from '../../../components/booking/BookingChat';
+import { loginHref } from '../../../lib/returnTo';
 import ReportButton from '../../../components/booking/ReportButton';
 import AppShellPage from '../../../components/dashboard/AppShellPage';
 
@@ -30,7 +31,7 @@ function JobDetailsPageContent() {
       } = await supabase.auth.getUser();
 
       if (!user) {
-        router.push('/login');
+        router.push(loginHref(`/jobs/${id}`));
         return;
       }
 

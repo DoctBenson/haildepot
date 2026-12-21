@@ -5,6 +5,7 @@ import { BadgeCheck, History, MapPin, Star, Wrench } from 'lucide-react'
 import Badge from '../ui/Badge'
 import Button from '../ui/Button'
 import Card from '../ui/Card'
+import SaveButton from '../saved/SaveButton'
 
 export function initialOf(name) {
   return (name || '?').trim().charAt(0).toUpperCase() || '?'
@@ -12,7 +13,8 @@ export function initialOf(name) {
 
 export default function TradespersonCard({ person, rating, workedWithBefore }) {
   return (
-    <Card style={{ padding: 0, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+    <Card style={{ padding: 0, overflow: 'hidden', display: 'flex', flexDirection: 'column', position: 'relative' }}>
+      <SaveButton tradespersonId={person.id} name={person.full_name} />
       <div style={{ display: 'flex', gap: '16px', padding: '20px 20px 0' }}>
         <Link
           href={`/tradesperson/${person.id}`}

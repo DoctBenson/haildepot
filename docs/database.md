@@ -39,6 +39,7 @@ enforces who may make each change.
 | `admins` | Only your own row (015) | Nobody from the browser; added by hand in Supabase (015) |
 | `verification_requests` | The owner and admins (015) | A tradesperson may submit one for themselves; decisions only through `review_verification()` (015) |
 | `reports` | The reporter and admins (015) | A booking participant may report the other party; decisions only through `resolve_report()` (015) |
+| `saved_tradespeople` | The owner only (016) | The owner may save (max 200) and unsave tradespeople (016) |
 | estimates, invoices and items | Customer and tradesperson on the booking | Tradesperson only (001) |
 
 ## Integrity rules
@@ -63,3 +64,4 @@ enforces who may make each change.
 | 013 | Notifications table and the triggers that create them (new request, accepted, declined, work finished, completed, review received) |
 | 014 | Customer profiles made private, `bookings.created_at`, and rate limits on messages and bookings |
 | 015 | Admins, verification requests with a private document bucket, user reports, admin-only review functions, `notifications.link` |
+| 016 | Saved tradespeople (the heart on cards and the Saved tab) |
