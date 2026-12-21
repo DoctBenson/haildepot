@@ -74,6 +74,11 @@ Shadows are soft and used sparingly: `--hd-shadow-sm` on cards, `--hd-shadow-lg`
 ## Migration plan (gradual, not a rewrite)
 
 1. Foundation: tokens, shared components, toasts (done).
-2. Marketplace, tradesperson profile and the home page.
+2. Tradespeople page (done); tradesperson profile and the public home page.
 3. Dashboards, jobs and messages.
 4. Build the Reviews and Settings pages; then Customers and Academy.
+
+## Naming
+
+- **Tradespeople** (sidebar, `/tradespeople`): finding and booking a person. Page title: "Find a tradesperson".
+- **Marketplace** (sidebar, shown as "Soon"): the future shop for plumbing fixtures and materials, linked to estimates.

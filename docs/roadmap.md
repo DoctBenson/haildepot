@@ -14,10 +14,12 @@
 - Security pass: dependency fixes, security headers, rate limits, private customer profiles, CI
 - Admin dashboard, tradesperson verification and user reports (migration 015)
 - Design foundation: tokens, shared components, toasts, enforced CSP (docs/branding.md)
+- Tradespeople page redesign: search, trade chips, area, rating and verified filters, sorting, 'worked with you'; customer home search box
 
 ## High priority
 
-- Design system rollout, page by page: marketplace, profile and home, then dashboards, jobs and messages
+- Design system rollout, page by page: tradesperson profile and public home page, then dashboards, jobs and messages
+- Products Marketplace (fixtures and materials, linked to estimates): after payments; shown as "Soon" in the sidebar
 - Build the Reviews and Settings pages (shown as "Soon" in the sidebar); later Customers and Academy
 
 - Email, SMS or WhatsApp alerts for important notifications

@@ -1,10 +1,53 @@
 'use client'
 
-import { useEffect, useState, Suspense } from 'react'
+import { useEffect, useMemo, useState, Suspense } from 'react'
 import { supabase } from '../supabaseClient'
-import { useRouter, useSearchParams } from 'next/navigation'
+import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
-import { MapPin, Wrench, Star, BadgeCheck, ArrowLeft } from 'lucide-react'
+import {
+  ArrowLeft,
+  BadgeCheck,
+  Clock3,
+  History,
+  MapPin,
+  Search,
+  SearchX,
+  Star,
+  Wrench,
+  X,
+} from 'lucide-react'
+import DashboardLayout from '../dashboard/layout'
+import AppShellPage from '../../components/dashboard/AppShellPage'
+import Badge from '../../components/ui/Badge'
+import Button from '../../components/ui/Button'
+import Card from '../../components/ui/Card'
+import EmptyState from '../../components/ui/EmptyState'
+import Skeleton from '../../components/ui/Skeleton'
+
+const TRADES = [
+  'Plumber',
+  'Electrician',
+  'Mason',
+  'Carpenter',
+  'Tiler',
+  'Painter',
+  'Welder / Metalworker',
+  'Roofer',
+  'POP / Ceiling Installer',
+  'Aluminium / Glass Fabricator',
+]
+
+const AREAS = ['All areas', 'Accra', 'Kasoa']
+
+const SORTS = [
+  { value: 'recommended', label: 'Recommended' },
+  { value: 'rating', label: 'Highest rated' },
+  { value: 'experience', label: 'Most experienced' },
+]
+
+const PROFILE_COLUMNS =
+  'id, full_name, trade, location, bio, rate, avatar_url, is_verified, years_experience'
+
 function detectTrade(query) {
   const q = query.toLowerCase()
 
@@ -71,324 +114,537 @@ function detectTrade(query) {
 }
 
 
+
+function initialOf(name) {
+  return (name || '?').trim().charAt(0).toUpperCase() || '?'
+}
+
+function TradespersonCard({ person, rating, workedWithBefore }) {
+  return (
+    <Card style={{ padding: 0, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+      <div style={{ display: 'flex', gap: '16px', padding: '20px 20px 0' }}>
+        <Link
+          href={`/tradesperson/${person.id}`}
+          aria-label={`View ${person.full_name}'s profile`}
+          style={{
+            flex: '0 0 72px',
+            width: '72px',
+            height: '72px',
+            borderRadius: '50%',
+            background: person.avatar_url
+              ? `url(${person.avatar_url}) center / cover`
+              : 'linear-gradient(135deg, var(--hd-primary), var(--hd-ink))',
+            color: 'white',
+            fontSize: '1.7rem',
+            fontWeight: 800,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            textDecoration: 'none',
+          }}
+        >
+          {!person.avatar_url && initialOf(person.full_name)}
+        </Link>
+
+        <div style={{ minWidth: 0, flex: 1 }}>
+          <Link href={`/tradesperson/${person.id}`} style={{ textDecoration: 'none' }}>
+            <h3
+              style={{
+                margin: '0 0 6px',
+                color: 'var(--hd-ink)',
+                fontSize: '1.1rem',
+                fontWeight: 800,
+                overflowWrap: 'anywhere',
+              }}
+            >
+              {person.full_name}
+            </h3>
+          </Link>
+          <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+            <Badge tone="primary">{person.trade}</Badge>
+            {person.is_verified && (
+              <Badge tone="success" icon={BadgeCheck}>
+                Verified
+              </Badge>
+            )}
+            {workedWithBefore && (
+              <Badge tone="info" icon={History}>
+                Worked with you
+              </Badge>
+            )}
+          </div>
+        </div>
+      </div>
+
+      <div style={{ padding: '14px 20px 0', flex: 1 }}>
+        <p
+          style={{
+            margin: '0 0 6px',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '6px',
+            fontSize: '0.88rem',
+            fontWeight: 700,
+            color: rating ? 'var(--hd-warning)' : 'var(--hd-muted)',
+          }}
+        >
+          <Star size={15} fill={rating ? 'currentColor' : 'none'} aria-hidden="true" />
+          {rating ? (
+            <>
+              {rating.average.toFixed(1)}
+              <span style={{ color: 'var(--hd-muted)', fontWeight: 600 }}>
+                ({rating.count} review{rating.count === 1 ? '' : 's'})
+              </span>
+            </>
+          ) : (
+            <span style={{ fontWeight: 600 }}>No reviews yet</span>
+          )}
+        </p>
+
+        {person.location && (
+          <p style={{ margin: '0 0 4px', display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--hd-muted)', fontSize: '0.88rem' }}>
+            <MapPin size={15} aria-hidden="true" />
+            {person.location}
+          </p>
+        )}
+        {person.years_experience && (
+          <p style={{ margin: '0 0 4px', display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--hd-muted)', fontSize: '0.88rem' }}>
+            <Wrench size={15} aria-hidden="true" />
+            {person.years_experience} years experience
+          </p>
+        )}
+
+        <p style={{ margin: '10px 0 0', color: 'var(--hd-text)', fontSize: '0.9rem', lineHeight: 1.5 }}>
+          {person.bio
+            ? person.bio.length > 90
+              ? `${person.bio.substring(0, 90)}...`
+              : person.bio
+            : 'Available for bookings in your area.'}
+        </p>
+      </div>
+
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          gap: '12px',
+          flexWrap: 'wrap',
+          padding: '16px 20px 20px',
+        }}
+      >
+        <p style={{ margin: 0, color: 'var(--hd-ink)', fontWeight: 800 }}>
+          {person.rate || 'Rate on request'}
+        </p>
+        <div style={{ display: 'flex', gap: '8px' }}>
+          <Button href={`/tradesperson/${person.id}`} variant="secondary" size="sm">
+            View profile
+          </Button>
+          <Button href={`/book/${person.id}`} size="sm">
+            Book now
+          </Button>
+        </div>
+      </div>
+    </Card>
+  )
+}
+
+function ResultsSkeleton() {
+  return (
+    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '20px' }} aria-busy="true" aria-label="Loading tradespeople">
+      {[1, 2, 3, 4, 5, 6].map((item) => (
+        <Card key={item}>
+          <div style={{ display: 'flex', gap: '16px', marginBottom: '18px' }}>
+            <Skeleton width={72} height={72} style={{ borderRadius: '50%' }} />
+            <div style={{ flex: 1 }}>
+              <Skeleton width="60%" height={18} style={{ marginBottom: 10 }} />
+              <Skeleton width="40%" height={14} />
+            </div>
+          </div>
+          <Skeleton width="45%" height={14} style={{ marginBottom: 10 }} />
+          <Skeleton width="70%" height={14} style={{ marginBottom: 10 }} />
+          <Skeleton width="100%" height={14} />
+        </Card>
+      ))}
+    </div>
+  )
+}
+
+function Chip({ active, onClick, children }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={active}
+      style={{
+        flex: '0 0 auto',
+        padding: '8px 16px',
+        borderRadius: '999px',
+        border: `1.5px solid ${active ? 'var(--hd-primary)' : 'var(--hd-border-strong)'}`,
+        background: active ? 'var(--hd-primary)' : 'var(--hd-surface)',
+        color: active ? '#fff' : 'var(--hd-text)',
+        fontWeight: 700,
+        fontSize: '0.88rem',
+        cursor: 'pointer',
+        whiteSpace: 'nowrap',
+      }}
+    >
+      {children}
+    </button>
+  )
+}
+
 function TradespeopleContent() {
-  const [tradespeople, setTradespeople] = useState([])
-  const [ratingsByTradesperson, setRatingsByTradesperson] = useState({})
-  const [loading, setLoading] = useState(true)
-  const router = useRouter()
   const searchParams = useSearchParams()
-  // The starting filter comes from the link that brought the user here
-  // (?service=... or ?q=...), so it is worked out once instead of in an effect.
-  const [filter, setFilter] = useState(() => {
+  const [tradespeople, setTradespeople] = useState([])
+  const [ratings, setRatings] = useState({})
+  const [workedWith, setWorkedWith] = useState(() => new Set())
+  const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState('')
+
+  // The starting trade and search text come from the link that brought the
+  // user here (?service=... or ?q=...), worked out once.
+  const [trade, setTrade] = useState(() => {
     const service = searchParams.get('service')
     const query = searchParams.get('q')
-    if (service) return service
+    if (service && TRADES.includes(service)) return service
     if (query) return detectTrade(query) || 'All'
     return 'All'
   })
-  const [search, setSearch] = useState('')
+  const [search, setSearch] = useState(() => {
+    const query = searchParams.get('q')
+    return query && !detectTrade(query) ? query : ''
+  })
+  const [area, setArea] = useState('All areas')
+  const [verifiedOnly, setVerifiedOnly] = useState(false)
+  const [minRating, setMinRating] = useState('0')
+  const [sort, setSort] = useState('recommended')
 
   useEffect(() => {
     let cancelled = false
 
-    async function fetchTradespeople() {
+    async function load() {
       setLoading(true)
+      setLoadError('')
 
-      let query = supabase
+      const { data, error } = await supabase
         .from('profiles')
-        .select('*')
+        .select(PROFILE_COLUMNS)
         .eq('role', 'tradesperson')
         .eq('is_available', true)
-
-      if (filter !== 'All') {
-        query = query.eq('trade', filter)
-      }
-
-      const { data, error } = await query
+        .limit(200)
 
       if (cancelled) return
 
-      if (!error) {
-        setTradespeople(data || [])
-
-        const ids = (data || []).map(person => person.id)
-
-        if (ids.length > 0) {
-          const { data: reviewRows, error: reviewError } = await supabase
-            .from('reviews')
-            .select('tradesperson_id, rating')
-            .in('tradesperson_id', ids)
-
-          if (!cancelled) {
-            if (reviewError) {
-              console.error('Error fetching reviews:', reviewError)
-              setRatingsByTradesperson({})
-            } else {
-              const grouped = {}
-              for (const row of reviewRows || []) {
-                if (!grouped[row.tradesperson_id]) {
-                  grouped[row.tradesperson_id] = { total: 0, count: 0 }
-                }
-                grouped[row.tradesperson_id].total += row.rating
-                grouped[row.tradesperson_id].count += 1
-              }
-
-              const averages = {}
-              for (const [personId, { total, count }] of Object.entries(grouped)) {
-                averages[personId] = { average: total / count, count }
-              }
-              setRatingsByTradesperson(averages)
-            }
-          }
-        } else {
-          setRatingsByTradesperson({})
-        }
-      } else {
+      if (error) {
         console.error('Error fetching tradespeople:', error)
+        setLoadError('We could not load tradespeople. Please check your connection and try again.')
         setTradespeople([])
-        setRatingsByTradesperson({})
+        setLoading(false)
+        return
       }
 
-      setLoading(false)
+      const people = data || []
+      setTradespeople(people)
+
+      if (people.length > 0) {
+        const { data: reviewRows, error: reviewError } = await supabase
+          .from('reviews')
+          .select('tradesperson_id, rating')
+          .in('tradesperson_id', people.map((person) => person.id))
+
+        if (!cancelled) {
+          if (reviewError) {
+            console.error('Error fetching reviews:', reviewError)
+          } else {
+            const grouped = {}
+            for (const row of reviewRows || []) {
+              const entry = grouped[row.tradesperson_id] || { total: 0, count: 0 }
+              entry.total += row.rating
+              entry.count += 1
+              grouped[row.tradesperson_id] = entry
+            }
+            const averages = {}
+            for (const [id, { total, count }] of Object.entries(grouped)) {
+              averages[id] = { average: total / count, count }
+            }
+            setRatings(averages)
+          }
+        }
+      }
+
+      // For a signed-in customer, remember who they have already worked with.
+      const {
+        data: { user },
+      } = await supabase.auth.getUser()
+      if (user && !cancelled) {
+        const { data: past } = await supabase
+          .from('bookings')
+          .select('tradesperson_id')
+          .eq('customer_id', user.id)
+          .eq('status', 'completed')
+        if (!cancelled) {
+          setWorkedWith(new Set((past || []).map((row) => row.tradesperson_id)))
+        }
+      }
+
+      if (!cancelled) setLoading(false)
     }
 
-    fetchTradespeople()
-
+    load()
     return () => {
       cancelled = true
     }
-  }, [filter])
+  }, [])
 
-  const filtered = tradespeople.filter(person => {
+  const results = useMemo(() => {
     const term = search.trim().toLowerCase()
+    const minimum = Number(minRating)
 
-    if (!term) return true
+    const list = tradespeople.filter((person) => {
+      if (trade !== 'All' && person.trade !== trade) return false
+      if (verifiedOnly && !person.is_verified) return false
+      if (area !== 'All areas' && !(person.location || '').toLowerCase().includes(area.toLowerCase())) {
+        return false
+      }
+      if (minimum > 0 && (ratings[person.id]?.average ?? 0) < minimum) return false
+      if (!term) return true
+      return [person.full_name, person.trade, person.location, person.bio].some((value) =>
+        value?.toLowerCase().includes(term)
+      )
+    })
 
-    return [
-      person.full_name,
-      person.trade,
-      person.location,
-      person.bio,
-    ].some(value =>
-      value?.toLowerCase().includes(term)
-    )
-  })
+    const averageOf = (person) => ratings[person.id]?.average ?? 0
+    const countOf = (person) => ratings[person.id]?.count ?? 0
+
+    list.sort((a, b) => {
+      if (sort === 'rating') {
+        return averageOf(b) - averageOf(a) || countOf(b) - countOf(a)
+      }
+      if (sort === 'experience') {
+        return (parseInt(b.years_experience, 10) || 0) - (parseInt(a.years_experience, 10) || 0)
+      }
+      // Recommended: people you have worked with, verified, then best rated.
+      return (
+        Number(workedWith.has(b.id)) - Number(workedWith.has(a.id)) ||
+        Number(Boolean(b.is_verified)) - Number(Boolean(a.is_verified)) ||
+        averageOf(b) - averageOf(a) ||
+        countOf(b) - countOf(a)
+      )
+    })
+
+    return list
+  }, [tradespeople, ratings, workedWith, trade, search, area, verifiedOnly, minRating, sort])
+
+  const filtersActive =
+    trade !== 'All' || search.trim() || area !== 'All areas' || verifiedOnly || minRating !== '0'
+
+  function clearFilters() {
+    setTrade('All')
+    setSearch('')
+    setArea('All areas')
+    setVerifiedOnly(false)
+    setMinRating('0')
+  }
+
+  const selectStyle = {
+    padding: '9px 12px',
+    border: '1px solid var(--hd-border-strong)',
+    borderRadius: 'var(--hd-radius-sm)',
+    background: 'var(--hd-surface)',
+    color: 'var(--hd-text)',
+    fontSize: '0.9rem',
+  }
 
   return (
-    <div style={{ minHeight: '100vh', background: '#f9fafb' }}>
-      <nav style={{
-        background: 'white', borderBottom: '1px solid #e5e7eb',
-        padding: '0 32px', height: '64px', display: 'flex',
-        alignItems: 'center', justifyContent: 'space-between',
-        position: 'sticky', top: 0, zIndex: 100,
-        boxShadow: '0 1px 8px rgba(0,0,0,0.06)'
-      }}>
+    <div style={{ maxWidth: '1100px', margin: '0 auto', width: '100%' }}>
+      <h1 style={{ margin: '0 0 6px', color: 'var(--hd-ink)', fontSize: '1.8rem', fontWeight: 800 }}>
+        Find a tradesperson
+      </h1>
+      <p style={{ margin: '0 0 22px', color: 'var(--hd-muted)', fontSize: '0.95rem' }}>
+        Verified, reviewed tradespeople in Accra and Kasoa.
+      </p>
+
+      <div style={{ position: 'relative', marginBottom: '14px' }}>
+        <Search
+          size={18}
+          aria-hidden="true"
+          style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', color: 'var(--hd-muted)' }}
+        />
+        <input
+          type="search"
+          className="hd-input"
+          aria-label="Search by name, trade or area"
+          placeholder="Search by name, trade or area"
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+          style={{ padding: '13px 14px 13px 42px', fontSize: '1rem', borderRadius: 'var(--hd-radius)' }}
+        />
+      </div>
+
+      <div
+        role="group"
+        aria-label="Filter by trade"
+        style={{ display: 'flex', gap: '8px', overflowX: 'auto', paddingBottom: '8px', marginBottom: '10px' }}
+      >
+        <Chip active={trade === 'All'} onClick={() => setTrade('All')}>
+          All trades
+        </Chip>
+        {TRADES.map((name) => (
+          <Chip key={name} active={trade === name} onClick={() => setTrade(name)}>
+            {name}
+          </Chip>
+        ))}
+      </div>
+
+      <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center', marginBottom: '20px' }}>
+        <select aria-label="Area" value={area} onChange={(event) => setArea(event.target.value)} style={selectStyle}>
+          {AREAS.map((name) => (
+            <option key={name} value={name}>
+              {name}
+            </option>
+          ))}
+        </select>
+        <select aria-label="Minimum rating" value={minRating} onChange={(event) => setMinRating(event.target.value)} style={selectStyle}>
+          <option value="0">Any rating</option>
+          <option value="4">4.0 and above</option>
+          <option value="4.5">4.5 and above</option>
+        </select>
+        <select aria-label="Sort by" value={sort} onChange={(event) => setSort(event.target.value)} style={selectStyle}>
+          {SORTS.map((item) => (
+            <option key={item.value} value={item.value}>
+              {item.label}
+            </option>
+          ))}
+        </select>
+        <Chip active={verifiedOnly} onClick={() => setVerifiedOnly((value) => !value)}>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+            <BadgeCheck size={15} aria-hidden="true" />
+            Verified only
+          </span>
+        </Chip>
+        {filtersActive && (
+          <Button variant="ghost" size="sm" icon={X} onClick={clearFilters}>
+            Clear filters
+          </Button>
+        )}
+      </div>
+
+      {loading ? (
+        <ResultsSkeleton />
+      ) : loadError ? (
+        <EmptyState
+          icon={Clock3}
+          title="Something went wrong"
+          description={loadError}
+          action={<Button onClick={() => window.location.reload()}>Try again</Button>}
+        />
+      ) : results.length === 0 ? (
+        <EmptyState
+          icon={SearchX}
+          title="No tradespeople found"
+          description={
+            filtersActive
+              ? 'Try removing a filter or searching for something broader.'
+              : 'No tradespeople are available right now. Please check back soon.'
+          }
+          action={filtersActive ? <Button variant="secondary" onClick={clearFilters}>Clear filters</Button> : null}
+        />
+      ) : (
+        <>
+          <p aria-live="polite" style={{ margin: '0 0 14px', color: 'var(--hd-muted)', fontSize: '0.88rem' }}>
+            {results.length} tradesperson{results.length === 1 ? '' : 's'}
+          </p>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '20px' }}>
+            {results.map((person) => (
+              <TradespersonCard
+                key={person.id}
+                person={person}
+                rating={ratings[person.id]}
+                workedWithBefore={workedWith.has(person.id)}
+              />
+            ))}
+          </div>
+        </>
+      )}
+    </div>
+  )
+}
+
+function PublicShell({ children }) {
+  return (
+    <div style={{ minHeight: '100vh', background: 'var(--hd-bg)' }}>
+      <nav
+        style={{
+          background: 'white',
+          borderBottom: '1px solid var(--hd-border)',
+          padding: '0 32px',
+          height: '64px',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          position: 'sticky',
+          top: 0,
+          zIndex: 100,
+          boxShadow: 'var(--hd-shadow-sm)',
+        }}
+      >
         <Link href="/" style={{ textDecoration: 'none' }}>
-          <span style={{ fontSize: '1.4rem', fontWeight: '900', color: '#1F6F8B', letterSpacing: '-0.04em' }}>
+          <span style={{ fontSize: '1.4rem', fontWeight: 900, color: 'var(--hd-primary)', letterSpacing: '-0.04em' }}>
             Hail Depot
           </span>
         </Link>
-        <Link href="/dashboard/customer" style={{ color: '#1F6F8B', textDecoration: 'none', fontWeight: '600', fontSize: '0.9rem' }}>
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+        <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
+          <Link href="/" style={{ color: 'var(--hd-primary)', textDecoration: 'none', fontWeight: 600, fontSize: '0.9rem', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
             <ArrowLeft size={16} aria-hidden="true" />
-            Back to Dashboard
-          </span>
-        </Link>
-      </nav>
-
-      <div style={{ maxWidth: '1100px', margin: '0 auto', padding: '32px 20px' }}>
-        <h2 style={{ marginBottom: '20px', color: '#0B1F2A', fontWeight: '800' }}>Find a Tradesperson</h2>
-
-        {/* Search by name */}
-        <input
-          type="text"
-          placeholder="Search by name..."
-          value={search}
-          onChange={e => setSearch(e.target.value)}
-          style={{
-            width: '100%', padding: '14px 20px',
-            border: '1.5px solid #e5e7eb', borderRadius: '12px',
-            fontSize: '1rem', marginBottom: '16px',
-            outline: 'none', boxSizing: 'border-box'
-          }}
-        />
-        {/* Filter buttons */}
-        <div style={{ display: 'flex', gap: '10px', marginBottom: '24px', flexWrap: 'wrap' }}>
-          {[
-            'All',
-            'Plumber',
-            'Electrician',
-            'Mason',
-            'Carpenter',
-            'Tiler',
-            'Painter',
-            'Welder / Metalworker',
-            'Roofer',
-            'POP / Ceiling Installer',
-            'Aluminium / Glass Fabricator',
-          ].map(type => (
-            <button
-              key={type}
-              onClick={() => setFilter(type)}
-              style={{
-                padding: '8px 20px',
-                border: `2px solid ${filter === type ? '#1F6F8B' : '#e5e7eb'}`,
-                borderRadius: '8px',
-                background: filter === type ? '#1F6F8B' : 'white',
-                color: filter === type ? 'white' : '#374151',
-                fontWeight: '600', cursor: 'pointer'
-              }}
-            >
-              {type}
-            </button>
-          ))}
+            Home
+          </Link>
+          <Button href="/login" size="sm">
+            Log in
+          </Button>
         </div>
-
-
-        {loading ? (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '24px' }}>
-            {[1, 2, 3, 4, 5, 6].map(i => (
-              <div key={i} style={{ background: '#0B1F2A', borderRadius: '20px', overflow: 'hidden', opacity: 0.6 }}>
-                <div style={{ width: '100%', height: '220px', background: 'linear-gradient(90deg, #1a2f3d 25%, #1F6F8B 50%, #1a2f3d 75%)', backgroundSize: '200% 100%', animation: 'shimmer 1.5s infinite' }} />
-                <div style={{ padding: '20px' }}>
-                  <div style={{ height: '20px', background: '#1a2f3d', borderRadius: '8px', marginBottom: '12px', width: '70%' }} />
-                  <div style={{ height: '14px', background: '#1a2f3d', borderRadius: '8px', marginBottom: '8px', width: '50%' }} />
-                  <div style={{ height: '14px', background: '#1a2f3d', borderRadius: '8px', width: '90%' }} />
-                </div>
-              </div>
-            ))}
-          </div>
-        ) : filtered.length === 0 ? (
-          <p style={{ color: '#6B7280' }}>No tradespeople found.</p>
-        ) : (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '24px' }}>
-            {filtered.map(person => (
-              <div key={person.id} style={{
-                background: '#0B1F2A', borderRadius: '20px', overflow: 'hidden',
-                boxShadow: '0 4px 24px rgba(0,0,0,0.2)',
-                transition: 'transform 0.2s', cursor: 'pointer'
-              }}
-                onMouseEnter={e => e.currentTarget.style.transform = 'translateY(-6px)'}
-                onMouseLeave={e => e.currentTarget.style.transform = 'translateY(0)'}
-              >
-                <div style={{
-                  width: '100%', height: '220px',
-                  background: person.avatar_url ? `url(${person.avatar_url})` : 'linear-gradient(135deg, #1F6F8B, #0B1F2A)',
-                  backgroundSize: 'cover', backgroundPosition: 'center',
-                  display: 'flex', alignItems: 'flex-end', padding: '16px', position: 'relative'
-                }}>
-                  {!person.avatar_url && (
-                    <div style={{
-                      position: 'absolute', top: '50%', left: '50%',
-                      transform: 'translate(-50%, -50%)',
-                      fontSize: '5rem', fontWeight: '900', color: 'rgba(255,255,255,0.15)'
-                    }}>
-                      {person.full_name?.charAt(0)}
-                    </div>
-                  )}
-                  <span style={{
-                    background: '#1F6F8B', color: 'white',
-                    padding: '4px 12px', borderRadius: '20px',
-                    fontSize: '0.8rem', fontWeight: '700',
-                    textTransform: 'uppercase', letterSpacing: '0.05em'
-                  }}>
-                    {person.trade}
-                  </span>
-                </div>
-
-                <div style={{ padding: '20px' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '8px' }}>
-                    <Link href={`/tradesperson/${person.id}`} style={{ textDecoration: 'none' }}>
-                      <h3 style={{ margin: '0', color: 'white', fontSize: '1.15rem', fontWeight: '800', letterSpacing: '-0.02em' }}>
-                        {person.full_name}
-                      </h3>
-                    </Link>
-                    {person.is_verified && (
-                      <span style={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '4px',
-                        background: '#1F6F8B', color: 'white', padding: '2px 10px', borderRadius: '12px', fontSize: '0.75rem', fontWeight: '700'
-                      }}>
-                        <BadgeCheck size={13} strokeWidth={2.5} aria-hidden="true" />
-                        Verified
-                      </span>
-                    )}
-                  </div>
-
-                  {ratingsByTradesperson[person.id] && (
-                    <p style={{
-                      margin: '0 0 4px',
-                      color: '#F59E0B',
-                      fontSize: '0.85rem',
-                      fontWeight: '700',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '6px'
-                    }}>
-                      <Star size={14} strokeWidth={2} fill="#F59E0B" />
-                      {ratingsByTradesperson[person.id].average.toFixed(1)}
-                      <span style={{ color: '#9ca3af', fontWeight: '600' }}>
-                        ({ratingsByTradesperson[person.id].count} review{ratingsByTradesperson[person.id].count === 1 ? '' : 's'})
-                      </span>
-                    </p>
-                  )}
-
-                  <p style={{
-                    margin: '0 0 4px',
-                    color: '#6B7280',
-                    fontSize: '0.85rem',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '6px'
-                  }}>
-                    <MapPin size={14} strokeWidth={2} />
-                    {person.location}
-                  </p>
-                  {person.years_experience && (
-                    <p style={{
-                      margin: '0 0 4px',
-                      color: '#9ca3af',
-                      fontSize: '0.85rem',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '6px'
-                    }}>
-                      <Wrench size={14} strokeWidth={2} />
-                      {person.years_experience} years experience
-                    </p>
-                  )}
-
-                  <p style={{ margin: '0 0 16px', color: '#9ca3af', fontSize: '0.85rem', lineHeight: '1.5' }}>
-                    {person.bio ? person.bio.substring(0, 70) + '...' : 'Available for bookings in your area'}
-                  </p>
-
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <p style={{ margin: '0', color: 'white', fontWeight: '800', fontSize: '1rem' }}>
-                      {person.rate || 'Rate on request'}
-                    </p>
-                    <Link href={`/book/${person.id}`} style={{
-                      padding: '10px 24px', background: '#1F6F8B', color: 'white',
-                      borderRadius: '10px', textDecoration: 'none',
-                      fontWeight: '700', fontSize: '0.9rem'
-                    }}>
-                      Book Now
-                    </Link>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
+      </nav>
+      <div style={{ padding: '32px 20px' }}>{children}</div>
     </div>
   )
 }
 
 export default function TradespeopleListPage() {
-  return (
-    <Suspense fallback={<p style={{ padding: '40px' }}>Loading...</p>}>
+  // Signed-in users get the app shell (sidebar and top bar) so they can always
+  // get back to the rest of the app; visitors get a simple public header.
+  const [mode, setMode] = useState('checking')
+
+  useEffect(() => {
+    let cancelled = false
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (!cancelled) setMode(session ? 'app' : 'public')
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  if (mode === 'checking') {
+    return (
+      <div style={{ padding: '32px 20px', maxWidth: '1100px', margin: '0 auto' }}>
+        <ResultsSkeleton />
+      </div>
+    )
+  }
+
+  const content = (
+    <Suspense fallback={<ResultsSkeleton />}>
       <TradespeopleContent />
     </Suspense>
   )
+
+  if (mode === 'app') {
+    return (
+      <DashboardLayout>
+        <AppShellPage title="Tradespeople">{content}</AppShellPage>
+      </DashboardLayout>
+    )
+  }
+
+  return <PublicShell>{content}</PublicShell>
 }

@@ -14,6 +14,7 @@ import {
   MessageCircle,
   BadgeCheck,
   ShieldAlert,
+  UserSearch,
 } from 'lucide-react';
 
 import SidebarItem from './SidebarItem';
@@ -24,7 +25,8 @@ const customerMenuItems = [
   { label: 'Home', icon: Home, href: '/dashboard/customer' },
   { label: 'Jobs', icon: Briefcase, href: '/jobs' },
   { label: 'Messages', icon: MessageCircle, href: '/dashboard/messages' },
-  { label: 'Marketplace', icon: ShoppingCart, href: '/tradespeople' },
+  { label: 'Tradespeople', icon: UserSearch, href: '/tradespeople' },
+  { label: 'Marketplace', icon: ShoppingCart, href: '/marketplace', soon: true },
   { label: 'Reviews', icon: Star, href: '/reviews', soon: true },
   { label: 'Settings', icon: Settings, href: '/settings', soon: true },
 ];
@@ -35,7 +37,8 @@ const tradespersonMenuItems = [
   { label: 'Messages', icon: MessageCircle, href: '/dashboard/messages' },
   { label: 'Customers', icon: Users, href: '/customers', soon: true },
   { label: 'Estimates & Invoices', icon: FileText, href: '/estimates' },
-  { label: 'Marketplace', icon: ShoppingCart, href: '/tradespeople' },
+  { label: 'Tradespeople', icon: UserSearch, href: '/tradespeople' },
+  { label: 'Marketplace', icon: ShoppingCart, href: '/marketplace', soon: true },
   { label: 'Reviews', icon: Star, href: '/reviews', soon: true },
   { label: 'Verification', icon: BadgeCheck, href: '/dashboard/verification' },
   { label: 'Academy', icon: GraduationCap, href: '/academy', soon: true },

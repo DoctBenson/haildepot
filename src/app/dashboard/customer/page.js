@@ -16,10 +16,12 @@ import {
   Star,
   MapPin,
   CalendarDays,
+  Search,
 } from 'lucide-react'
 import BookingStatusActions from '../../../components/booking/BookingStatusActions'
 import MessageLink from '../../../components/booking/MessageLink'
 import useConversations from '../../../lib/useConversations'
+import Button from '../../../components/ui/Button'
 
 export default function CustomerDashboard() {
   const [user, setUser] = useState(null)
@@ -27,6 +29,7 @@ export default function CustomerDashboard() {
   const [bookings, setBookings] = useState([])
   const router = useRouter()
   const [filter, setFilter] = useState('all')
+  const [need, setNeed] = useState('')
   const { unreadByBooking } = useConversations()
 
   const recentActivities = [
@@ -175,8 +178,36 @@ export default function CustomerDashboard() {
         {/* Service Cards */}
         <div style={{ marginBottom: '40px' }}>
           <h2 style={{ fontSize: '1.1rem', fontWeight: '700', color: '#0B1F2A', marginBottom: '16px' }}>
-            What do you need?
+            What do you need fixed?
           </h2>
+          <form
+            onSubmit={(event) => {
+              event.preventDefault()
+              const text = need.trim()
+              router.push(text ? `/tradespeople?q=${encodeURIComponent(text)}` : '/tradespeople')
+            }}
+            style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', marginBottom: '20px' }}
+          >
+            <div style={{ position: 'relative', flex: '1 1 260px' }}>
+              <Search
+                size={18}
+                aria-hidden="true"
+                style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', color: 'var(--hd-muted)' }}
+              />
+              <input
+                type="search"
+                className="hd-input"
+                aria-label="Describe what you need fixed"
+                placeholder="For example: leaking tap, socket not working, painting"
+                value={need}
+                onChange={(event) => setNeed(event.target.value)}
+                style={{ padding: '13px 14px 13px 42px', fontSize: '1rem', borderRadius: 'var(--hd-radius)' }}
+              />
+            </div>
+            <Button type="submit" size="lg">
+              Find a tradesperson
+            </Button>
+          </form>
           <div className="dashboard-service-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: '16px' }}>
             {[
 
