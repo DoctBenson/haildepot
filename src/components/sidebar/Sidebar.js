@@ -25,21 +25,21 @@ const customerMenuItems = [
   { label: 'Jobs', icon: Briefcase, href: '/jobs' },
   { label: 'Messages', icon: MessageCircle, href: '/dashboard/messages' },
   { label: 'Marketplace', icon: ShoppingCart, href: '/tradespeople' },
-  { label: 'Reviews', icon: Star, href: '/reviews' },
-  { label: 'Settings', icon: Settings, href: '/settings' },
+  { label: 'Reviews', icon: Star, href: '/reviews', soon: true },
+  { label: 'Settings', icon: Settings, href: '/settings', soon: true },
 ];
 
 const tradespersonMenuItems = [
   { label: 'Home', icon: Home, href: '/dashboard/tradesperson' },
   { label: 'Jobs', icon: Briefcase, href: '/jobs' },
   { label: 'Messages', icon: MessageCircle, href: '/dashboard/messages' },
-  { label: 'Customers', icon: Users, href: '/customers' },
+  { label: 'Customers', icon: Users, href: '/customers', soon: true },
   { label: 'Estimates & Invoices', icon: FileText, href: '/estimates' },
   { label: 'Marketplace', icon: ShoppingCart, href: '/tradespeople' },
-  { label: 'Reviews', icon: Star, href: '/reviews' },
+  { label: 'Reviews', icon: Star, href: '/reviews', soon: true },
   { label: 'Verification', icon: BadgeCheck, href: '/dashboard/verification' },
-  { label: 'Academy', icon: GraduationCap, href: '/academy' },
-  { label: 'Settings', icon: Settings, href: '/settings' },
+  { label: 'Academy', icon: GraduationCap, href: '/academy', soon: true },
+  { label: 'Settings', icon: Settings, href: '/settings', soon: true },
 ];
 
 export default function Sidebar({

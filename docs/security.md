@@ -21,12 +21,11 @@ key. That key is not a secret; the database rules are what protect the data.
 `next.config.mjs` sends `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`,
 `Permissions-Policy` and `Strict-Transport-Security` on every response.
 
-The Content Security Policy is sent as **report-only**. To enforce it:
-1. Open every main page with the browser console open and look for
-   "Content Security Policy" messages.
-2. Add any legitimate source they name to the policy in `next.config.mjs`.
-3. When the console is clean, change `Content-Security-Policy-Report-Only` to
-   `Content-Security-Policy`.
+The Content Security Policy is **enforced** (it was tested in report-only mode first and the
+console was clean). If a legitimate image, script or connection is ever blocked, the browser
+console shows a "Content Security Policy" message naming the source. Add that source to the
+policy in `next.config.mjs`. To go back to logging only, rename the header to
+`Content-Security-Policy-Report-Only`.
 
 ## Rate limits (014)
 

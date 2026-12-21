@@ -5,6 +5,7 @@ import { supabase } from '../../supabaseClient'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { use, Suspense } from 'react'
 import { Star, AlertTriangle } from 'lucide-react'
+import { useToast } from '../../../components/ui/Toast'
 
 function ReviewContent({ params }) {
   const { id } = use(params)
@@ -13,6 +14,7 @@ function ReviewContent({ params }) {
   const [loading, setLoading] = useState(false)
   const [user, setUser] = useState(null)
   const router = useRouter()
+  const toast = useToast()
   const searchParams = useSearchParams()
   const tradespersonId = searchParams.get('tradesperson')
   const [alreadyReviewed, setAlreadyReviewed] = useState(false)
@@ -51,7 +53,7 @@ function ReviewContent({ params }) {
         .maybeSingle()
 
       if (existingReview) {
-        alert('You have already reviewed this booking.')
+        setAlreadyReviewed(true)
         return
       }
 
@@ -75,12 +77,12 @@ function ReviewContent({ params }) {
         return
       }
 
-      alert('Thank you! Your review has been submitted.')
+      toast.success('Thank you! Your review has been submitted.')
 
       router.push('/dashboard/customer')
     } catch (error) {
       console.error(error)
-      alert('Something went wrong. Please try again.')
+      toast.error('Something went wrong. Please try again.')
     } finally {
       setLoading(false)
     }

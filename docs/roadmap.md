@@ -12,15 +12,20 @@
 - Messages inbox, unread counts in the sidebar, and message buttons on booking cards
 - Notification bell for booking and review events
 - Security pass: dependency fixes, security headers, rate limits, private customer profiles, CI
+- Admin dashboard, tradesperson verification and user reports (migration 015)
+- Design foundation: tokens, shared components, toasts, enforced CSP (docs/branding.md)
 
 ## High priority
+
+- Design system rollout, page by page: marketplace, profile and home, then dashboards, jobs and messages
+- Build the Reviews and Settings pages (shown as "Soon" in the sidebar); later Customers and Academy
 
 - Email, SMS or WhatsApp alerts for important notifications
 
 ## Medium priority
 
 - Payments (mobile money and cards suited to Ghana)
-- Admin dashboard, tradesperson verification and user reports: built (migration 015). Still to add: block users, suspend accounts, audit log
+- Admin extras: block users, suspend accounts, audit log
 - Analytics
 - Search improvements (filters by trade, area and rating)
 

@@ -1,9 +1,9 @@
 const isDev = process.env.NODE_ENV !== 'production';
 
-// Content Security Policy. It is sent in report-only mode first: browsers log
-// anything it would have blocked to the console but do not block it, so a
-// missed source can never break the site. Once the console is clean on every
-// page, change the header name below to 'Content-Security-Policy' to enforce.
+// Content Security Policy. It was tested in report-only mode first and the
+// browser consoles were clean, so it is now enforced. If a legitimate image,
+// script or connection is ever blocked, add its source below. To go back to
+// logging only, change the header name to 'Content-Security-Policy-Report-Only'.
 const contentSecurityPolicy = [
   "default-src 'self'",
   // Next.js injects small inline scripts, and development needs eval.
@@ -31,7 +31,7 @@ const securityHeaders = [
     key: 'Strict-Transport-Security',
     value: 'max-age=63072000; includeSubDomains',
   },
-  { key: 'Content-Security-Policy-Report-Only', value: contentSecurityPolicy },
+  { key: 'Content-Security-Policy', value: contentSecurityPolicy },
 ];
 
 /** @type {import('next').NextConfig} */
