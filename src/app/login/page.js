@@ -24,6 +24,8 @@ export default function LoginPage() {
   // Remember the page the visitor wanted, so we can return them to it.
   useEffect(() => {
     const timer = setTimeout(() => {
+      const prefill = new URLSearchParams(window.location.search).get('email')
+      if (prefill) setEmail(prefill.slice(0, 254))
       const wanted = readNextFromUrl()
       if (wanted) {
         rememberNext(wanted)

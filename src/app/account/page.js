@@ -13,14 +13,12 @@ import {
   Star,
   UserRound,
   UserSearch,
-  Wrench,
 } from 'lucide-react'
 import AdaptiveShell from '../../components/dashboard/AdaptiveShell'
-import Button from '../../components/ui/Button'
+import AuthSheet from '../../components/auth/AuthSheet'
 import Skeleton from '../../components/ui/Skeleton'
 import useCurrentUser from '../../lib/useCurrentUser'
 import useIsAdmin from '../../lib/useIsAdmin'
-import { loginHref, registerHref } from '../../lib/returnTo'
 import { supabase } from '../supabaseClient'
 
 function Row({ icon: Icon, label, href, onClick, soon, danger }) {
@@ -63,59 +61,45 @@ export default function AccountPage() {
     router.push('/')
   }
 
+  if (user.status === 'visitor') return <AuthSheet />
+
+  if (user.status === 'loading') {
+    return (
+      <div style={{ padding: '48px 20px', maxWidth: 560, margin: '0 auto' }} aria-busy="true">
+        <Skeleton height={32} width="40%" style={{ marginBottom: 24 }} />
+        <Skeleton height={120} />
+      </div>
+    )
+  }
+
   return (
     <AdaptiveShell title="Profile">
       <div style={{ maxWidth: 560, margin: '0 auto' }}>
         <h1 style={{ margin: '0 0 24px', fontSize: '2rem', fontWeight: 800, color: 'var(--hd-ink)' }}>Profile</h1>
-
-        {user.status === 'loading' && <Skeleton height={120} />}
-
-        {user.status === 'visitor' && (
-          <>
-            <h2 style={{ margin: '0 0 8px', fontSize: '1.2rem', color: 'var(--hd-ink)' }}>Log in and start finding trusted tradespeople</h2>
-            <p style={{ margin: '0 0 20px', color: 'var(--hd-muted)', lineHeight: 1.6 }}>
-              Book verified tradespeople, follow your jobs and chat with them in one place.
-            </p>
-            <Button href={loginHref('/account')} size="lg" style={{ width: "100%" }}>
-              Log in or sign up
-            </Button>
-            <div style={{ marginTop: 28 }}>
-              <Row icon={UserSearch} label="Browse tradespeople" href="/tradespeople" />
-              <Row icon={Wrench} label="Become a tradesperson" href={registerHref('', 'tradesperson')} />
-            </div>
-          </>
-        )}
-
-        {user.status === 'member' && (
-          <>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 12 }}>
-              <span
-                aria-hidden="true"
-                style={{
-                  width: 64, height: 64, borderRadius: '50%', color: '#fff', fontSize: '1.6rem', fontWeight: 800,
-                  background: 'linear-gradient(135deg, var(--hd-primary), var(--hd-ink))',
-                  display: 'flex', alignItems: 'center', justifyContent: 'center',
-                }}
-              >
-                {(user.name || '?').trim().charAt(0).toUpperCase()}
-              </span>
-              <div>
-                <div style={{ fontWeight: 800, fontSize: '1.15rem', color: 'var(--hd-ink)' }}>{user.name || 'Your account'}</div>
-                <div style={{ color: 'var(--hd-muted)' }}>
-                  {user.role === 'tradesperson' ? 'Tradesperson' : 'Customer'}
-                </div>
-              </div>
-            </div>
-            <Row icon={UserRound} label={user.role === 'tradesperson' ? 'My profile' : 'My dashboard'} href={user.role === 'tradesperson' ? `/tradesperson/${user.userId}` : '/dashboard/customer'} />
-            {user.role === 'tradesperson' && <Row icon={ShieldCheck} label="Verification" href="/dashboard/verification" />}
-            <Row icon={FileText} label="Estimates" href="/estimates" />
-            <Row icon={UserSearch} label="Tradespeople" href="/tradespeople" />
-            <Row icon={Star} label="Reviews" soon />
-            <Row icon={Settings} label="Settings" soon />
-            {isAdmin && <Row icon={ShieldUser} label="Admin" href="/dashboard/admin" />}
-            <Row icon={LogOut} label={signingOut ? 'Logging out...' : 'Log out'} onClick={logOut} danger />
-          </>
-        )}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 12 }}>
+          <span
+            aria-hidden="true"
+            style={{
+              width: 64, height: 64, borderRadius: '50%', color: '#fff', fontSize: '1.6rem', fontWeight: 800,
+              background: 'linear-gradient(135deg, var(--hd-primary), var(--hd-ink))',
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+            }}
+          >
+            {(user.name || '?').trim().charAt(0).toUpperCase()}
+          </span>
+          <div>
+            <div style={{ fontWeight: 800, fontSize: '1.15rem', color: 'var(--hd-ink)' }}>{user.name || 'Your account'}</div>
+            <div style={{ color: 'var(--hd-muted)' }}>{user.role === 'tradesperson' ? 'Tradesperson' : 'Customer'}</div>
+          </div>
+        </div>
+        <Row icon={UserRound} label={user.role === 'tradesperson' ? 'My profile' : 'My dashboard'} href={user.role === 'tradesperson' ? `/tradesperson/${user.userId}` : '/dashboard/customer'} />
+        {user.role === 'tradesperson' && <Row icon={ShieldCheck} label="Verification" href="/dashboard/verification" />}
+        <Row icon={FileText} label="Estimates" href="/estimates" />
+        <Row icon={UserSearch} label="Tradespeople" href="/tradespeople" />
+        <Row icon={Star} label="Reviews" soon />
+        <Row icon={Settings} label="Settings" soon />
+        {isAdmin && <Row icon={ShieldUser} label="Admin" href="/dashboard/admin" />}
+        <Row icon={LogOut} label={signingOut ? 'Logging out...' : 'Log out'} onClick={logOut} danger />
       </div>
     </AdaptiveShell>
   )

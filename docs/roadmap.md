@@ -47,3 +47,8 @@
 
 - Done: bottom tab bar on phones and tablets (customer: Explore, Saved, Jobs, Messages, Profile; tradesperson: Today, Jobs, Messages, Estimates, Profile), logged-out pages for Jobs, Messages, Saved and Profile, saved tradespeople, installable app basics (manifest and icons).
 - Next: Explore redesign (search pill, sideways rows), work gallery, destination-first booking, Help and Legal rows once contact details and legal text exist.
+
+## Explore and login sheet (done)
+
+- Explore home: search pill, trade chips, sideways rows ("Available now" and one per trade). The top navbar, hero, trust strip and How it works are removed; a slim header remains only on large screens.
+- Profile tab for visitors is a full-screen "Log in or sign up" sheet (email plus Google). Apple sign-in is not offered yet.
