@@ -174,7 +174,7 @@ export default function BookPage({ params }) {
         </button>
 
         <button
-          onClick={() => router.back()}
+          onClick={() => router.push(`/tradesperson/${id}`)}
           style={{ padding: '12px', background: 'transparent', border: '1px solid #e5e7eb', borderRadius: '8px', cursor: 'pointer' }}
         >
           Cancel

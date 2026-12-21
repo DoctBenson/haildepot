@@ -5,21 +5,12 @@ import { useRouter } from 'next/navigation'
 import {
   ArrowRight,
   BadgeCheck,
-  BrickWall,
-  DoorOpen,
-  Grid2X2,
-  Hammer,
-  House,
   LayoutDashboard,
   MessageCircle,
-  PaintRoller,
-  PanelsTopLeft,
   Search,
   ShieldCheck,
   Star,
-  UserRound,
   Wrench,
-  Zap,
 } from 'lucide-react'
 import { supabase } from './supabaseClient'
 import { registerHref, dashboardFor } from '../lib/returnTo'
@@ -225,7 +216,7 @@ export default function Home() {
             Welcome back{member.name ? `, ${member.name.split(' ')[0]}` : ''}.
           </span>
           <Button href={dashboard} size="sm" icon={ArrowRight}>
-            {member.role === 'tradesperson' ? 'See your requests' : 'Continue to your dashboard'}
+            Go to my dashboard
           </Button>
         </div>
       )}
@@ -347,133 +338,6 @@ export default function Home() {
       </section>
 
       <FeaturedTradespeople />
-
-      <section style={{ padding: '64px 20px', background: '#FFFFFF' }}>
-        <div style={{ maxWidth: '1100px', margin: '0 auto' }}>
-          <div style={{ textAlign: 'center', marginBottom: '36px' }}>
-            <h2 style={{ fontSize: '2rem', fontWeight: 800, color: 'var(--hd-ink)', marginBottom: '12px' }}>
-              Explore services
-            </h2>
-            <p style={{ color: 'var(--hd-muted)', fontSize: '1rem', maxWidth: '620px', margin: '0 auto', lineHeight: 1.6 }}>
-              Find the right professional for your home improvement and repair needs.
-            </p>
-          </div>
-
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 190px), 1fr))',
-              gap: '16px',
-            }}
-          >
-            {[
-              { name: 'Plumber', icon: Wrench },
-              { name: 'Electrician', icon: Zap },
-              { name: 'Mason', icon: BrickWall },
-              { name: 'Carpenter', icon: Hammer },
-              { name: 'Tiler', icon: Grid2X2 },
-              { name: 'Painter', icon: PaintRoller },
-              { name: 'Welder / Metalworker', icon: Wrench },
-              { name: 'Roofer', icon: House },
-              { name: 'POP / Ceiling Installer', icon: PanelsTopLeft },
-              { name: 'Aluminium / Glass Fabricator', icon: DoorOpen },
-            ].map(({ name, icon: Icon }) => (
-              <Link
-                key={name}
-                href={`/tradespeople?service=${encodeURIComponent(name)}`}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '14px',
-                  padding: '20px 16px',
-                  border: '1px solid var(--hd-border)',
-                  borderRadius: '14px',
-                  background: '#FFFFFF',
-                  color: 'var(--hd-ink)',
-                  textDecoration: 'none',
-                  minWidth: 0,
-                }}
-              >
-                <span
-                  style={{
-                    width: '44px',
-                    height: '44px',
-                    flexShrink: 0,
-                    borderRadius: '12px',
-                    background: 'var(--hd-primary-soft)',
-                    color: 'var(--hd-primary)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                >
-                  <Icon size={22} strokeWidth={1.8} aria-hidden="true" />
-                </span>
-                <span style={{ fontSize: '0.95rem', fontWeight: 600, lineHeight: 1.4, overflowWrap: 'anywhere' }}>
-                  {name}
-                </span>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {!member && (
-        <section style={{ padding: '80px 20px', background: '#F8FAFC' }}>
-          <div style={{ maxWidth: '1100px', margin: '0 auto', textAlign: 'center' }}>
-            <h2 style={{ fontSize: '2.2rem', fontWeight: 800, color: 'var(--hd-ink)', marginBottom: '12px' }}>
-              Choose your experience
-            </h2>
-            <p style={{ color: 'var(--hd-muted)', fontSize: '1.05rem', maxWidth: '650px', margin: '0 auto 50px' }}>
-              Whether you are looking for a trusted professional or growing your trade business,
-              HailDepot is built for you.
-            </p>
-
-            <div
-              className="home-role-grid"
-              style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '24px' }}
-            >
-              {[
-                {
-                  icon: UserRound,
-                  title: 'I am looking for a tradesperson',
-                  text: 'Find trusted plumbers, electricians, painters and other skilled professionals near you.',
-                  cta: 'Continue as customer',
-                  href: registerHref('', 'customer'),
-                },
-                {
-                  icon: Wrench,
-                  title: 'I provide trade services',
-                  text: 'Join HailDepot, receive verified bookings, build your reputation and grow your business.',
-                  cta: 'Continue as tradesperson',
-                  href: registerHref('', 'tradesperson'),
-                },
-              ].map(({ icon: Icon, title, text, cta, href }) => (
-                <div
-                  key={title}
-                  style={{
-                    background: 'white',
-                    borderRadius: '18px',
-                    padding: '36px',
-                    border: '1px solid var(--hd-border)',
-                    boxShadow: 'var(--hd-shadow)',
-                    textAlign: 'left',
-                  }}
-                >
-                  <span className="hd-empty-icon" aria-hidden="true">
-                    <Icon size={26} />
-                  </span>
-                  <h3 style={{ color: 'var(--hd-ink)', fontWeight: 700, marginBottom: '12px' }}>{title}</h3>
-                  <p style={{ color: 'var(--hd-muted)', marginBottom: '28px' }}>{text}</p>
-                  <Button href={href} icon={ArrowRight}>
-                    {cta}
-                  </Button>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
 
       <section className="how-it-works">
         <h3>How it works</h3>

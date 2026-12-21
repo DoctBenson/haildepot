@@ -52,3 +52,7 @@ avoid `--force` unless the change has been tested.
 - ID photos and work photos are in the private `verification-docs` bucket (5 MB, JPG/PNG/WebP). A file can only be uploaded into a folder named after the uploader, and only the uploader and admins can read it. Admins view files through links that expire after 5 minutes.
 - Admins can read a chat only when a report exists for that job.
 - Reports: only participants of a booking can report the other person; at most 5 per day.
+
+## Password reset
+
+`/forgot-password` asks Supabase to email a one-time link; the page shows the same message whether or not an account exists, so it cannot be used to discover which emails are registered. The link opens `/reset-password`, which only works while the short reset session exists. After the password is changed the session is ended and the person logs in again. As with email confirmation, the link must be opened in the same browser the request was made from (a Supabase PKCE rule).

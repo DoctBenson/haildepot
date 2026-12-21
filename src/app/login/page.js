@@ -248,6 +248,15 @@ export default function LoginPage() {
           </button>
         </div>
 
+        <div style={{ textAlign: 'right', marginTop: '-4px' }}>
+          <Link
+            href="/forgot-password"
+            style={{ color: '#1F6F8B', fontSize: '0.9rem', fontWeight: 600, textDecoration: 'none' }}
+          >
+            Forgot password?
+          </Link>
+        </div>
+
         <button
           type="submit"
           disabled={loading}

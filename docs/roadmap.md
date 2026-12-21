@@ -15,6 +15,7 @@
 - Admin dashboard, tradesperson verification and user reports (migration 015)
 - Design foundation: tokens, shared components, toasts, enforced CSP (docs/branding.md)
 - Return-to-where-you-were after login or sign-up (`src/lib/returnTo.js`); home page and tradesperson profile redesigned; role-aware dashboards (customer 'Book again', tradesperson 'Today' and profile completeness)
+- Forgot password and reset password pages; home page simplified (services grid and role cards removed)
 - Tradespeople page redesign: search, trade chips, area, rating and verified filters, sorting, 'worked with you'; customer home search box
 
 ## High priority
