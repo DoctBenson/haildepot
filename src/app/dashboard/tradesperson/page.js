@@ -1,4 +1,5 @@
 'use client'
+import { signOutToExplore } from '../../../lib/session';
 import StatsCard from '../../../components/dashboard/StatsCard'
 import DashboardPage from '../../../components/dashboard/DashboardPage'
 import RecentActivity from '../../../components/dashboard/RecentActivity'
@@ -81,8 +82,7 @@ export default function TradespersonDashboard() {
   }, [getData])
 
   async function handleLogout() {
-    await supabase.auth.signOut()
-    router.push('/')
+    await signOutToExplore();
   }
 
 

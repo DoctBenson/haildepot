@@ -20,6 +20,7 @@ import Skeleton from '../../components/ui/Skeleton'
 import useCurrentUser from '../../lib/useCurrentUser'
 import useIsAdmin from '../../lib/useIsAdmin'
 import { supabase } from '../supabaseClient'
+import { signOutToExplore } from '../../lib/session';
 
 function Row({ icon: Icon, label, href, onClick, soon, danger }) {
   const content = (
@@ -57,8 +58,7 @@ export default function AccountPage() {
 
   async function logOut() {
     setSigningOut(true)
-    await supabase.auth.signOut()
-    router.push('/')
+    await signOutToExplore();
   }
 
   if (user.status === 'visitor') return <AuthSheet />

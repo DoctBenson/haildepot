@@ -52,3 +52,9 @@
 
 - Explore home: search pill, trade chips, sideways rows ("Available now" and one per trade). The top navbar, hero, trust strip and How it works are removed; a slim header remains only on large screens.
 - Profile tab for visitors is a full-screen "Log in or sign up" sheet (email plus Google). Apple sign-in is not offered yet.
+
+## Code sign-in (done)
+
+- The login sheet emails a one-time code (Supabase email OTP). Password login stays as a link for existing accounts.
+- Login and logout both land on Explore. Phone-number codes need an SMS provider and are a later step.
+- Needs in Supabase: email templates that include the code, and a real SMTP sender (the built-in one is rate limited).

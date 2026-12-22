@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '../../app/supabaseClient';
 import DashboardPage from './DashboardPage';
+import { signOutToExplore } from '../../lib/session';
 
 // Puts a page that lives outside /dashboard (jobs, estimates) inside the same
 // shell as the dashboards: sidebar, top bar and mobile menu. The sidebar comes
@@ -37,8 +38,7 @@ export default function AppShellPage({ title, children }) {
   }, []);
 
   async function handleLogout() {
-    await supabase.auth.signOut();
-    router.push('/');
+    await signOutToExplore();
   }
 
   return (

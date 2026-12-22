@@ -72,17 +72,19 @@ export function dashboardFor(role) {
   return DASHBOARD_ROUTES[role] || ''
 }
 
-// Where to send a user who has just finished signing in.
+// Where to send a user who has just finished signing in: the page they were
+// trying to reach, otherwise Explore (the home page). Their dashboard is one
+// tap away on the Profile tab.
 export function resolveDestination(role) {
   const own = DASHBOARD_ROUTES[role] || ''
   const next = takeNext()
 
-  if (!next) return own
+  if (!next) return '/'
 
   // Never send someone to the other role's dashboard.
   const otherDashboards = Object.values(DASHBOARD_ROUTES).filter((route) => route !== own)
   if (otherDashboards.some((route) => next === route || next.startsWith(`${route}/`))) {
-    return own
+    return '/'
   }
 
   return next

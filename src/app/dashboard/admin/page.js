@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { supabase } from '../../supabaseClient';
 import DashboardPage from '../../../components/dashboard/DashboardPage';
+import { signOutToExplore } from '../../../lib/session';
 
 const TABS = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard },
@@ -620,8 +621,7 @@ export default function AdminPage() {
   }, [loadAll]);
 
   async function handleLogout() {
-    await supabase.auth.signOut();
-    router.push('/');
+    await signOutToExplore();
   }
 
   const pendingCount = requests.filter((item) => item.status === 'pending').length;

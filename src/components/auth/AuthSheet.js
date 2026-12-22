@@ -1,12 +1,13 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { X } from 'lucide-react'
 import Button from '../ui/Button'
 import { supabase } from '../../app/supabaseClient'
-import { readNextFromUrl, rememberNext } from '../../lib/returnTo'
+import { ensureUserProfile } from '../../lib/onboarding'
+import { readNextFromUrl, rememberNext, resolveDestination } from '../../lib/returnTo'
 
 function GoogleMark() {
   return (
@@ -22,21 +23,90 @@ function GoogleMark() {
 // Full-screen "Log in or sign up" sheet (the Profile tab for visitors).
 export default function AuthSheet() {
   const router = useRouter()
+  const [step, setStep] = useState('email') // email | code
   const [email, setEmail] = useState('')
+  const [code, setCode] = useState('')
   const [error, setError] = useState('')
+  const [notice, setNotice] = useState('')
   const [busy, setBusy] = useState(false)
+  const [cooldown, setCooldown] = useState(0)
 
-  function onContinue(event) {
-    event.preventDefault()
-    const value = email.trim()
+  useEffect(() => {
+    if (cooldown <= 0) return
+    const timer = setTimeout(() => setCooldown((value) => value - 1), 1000)
+    return () => clearTimeout(timer)
+  }, [cooldown])
+
+  async function sendCode() {
+    const value = email.trim().toLowerCase()
     if (!value || !value.includes('@')) {
       setError('Please enter a valid email address.')
+      return false
+    }
+    setBusy(true)
+    setError('')
+    const next = readNextFromUrl()
+    if (next) rememberNext(next)
+    const { error: otpError } = await supabase.auth.signInWithOtp({
+      email: value,
+      options: { shouldCreateUser: true },
+    })
+    setBusy(false)
+    if (otpError) {
+      setError(
+        /rate|seconds|too many/i.test(otpError.message)
+          ? 'Too many attempts. Please wait a minute and try again.'
+          : 'We could not send a code. Please check the email and try again.'
+      )
+      return false
+    }
+    setEmail(value)
+    setCooldown(60)
+    return true
+  }
+
+  async function onContinue(event) {
+    event.preventDefault()
+    if (busy) return
+    if (await sendCode()) {
+      setCode('')
+      setNotice('')
+      setStep('code')
+    }
+  }
+
+  async function onResend() {
+    if (busy || cooldown > 0) return
+    if (await sendCode()) setNotice('A new code is on its way.')
+  }
+
+  async function onVerify(event) {
+    event.preventDefault()
+    if (busy) return
+    const token = code.replace(/\s/g, '')
+    if (!/^\d{6,10}$/.test(token)) {
+      setError('Enter the code from your email.')
       return
     }
-    const next = readNextFromUrl()
-    const params = new URLSearchParams({ email: value })
-    if (next) params.set('next', next)
-    router.push(`/login?${params.toString()}`)
+    setBusy(true)
+    setError('')
+    const { data, error: verifyError } = await supabase.auth.verifyOtp({ email, token, type: 'email' })
+    if (verifyError || !data?.user) {
+      setBusy(false)
+      setError('That code is wrong or has expired. Check it or ask for a new one.')
+      return
+    }
+    const result = await ensureUserProfile(data.user)
+    if (result.error) {
+      setBusy(false)
+      setError(`We could not load your profile: ${result.error}`)
+      return
+    }
+    if (result.needsOnboarding) {
+      router.replace('/onboarding')
+      return
+    }
+    router.replace(resolveDestination(result.profile?.role))
   }
 
   async function onGoogle() {
@@ -67,32 +137,73 @@ export default function AuthSheet() {
 
       <div className="hd-sheet-body">
         <div className="hd-sheet-logo" aria-label="Hail Depot">Hail Depot</div>
-        <h1>Log in or sign up</h1>
-
-        <form onSubmit={onContinue} noValidate>
-          <label htmlFor="sheet-email" className="hd-visually-hidden">Email</label>
-          <input
-            id="sheet-email"
-            type="email"
-            inputMode="email"
-            autoComplete="email"
-            placeholder="Email"
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            className="hd-sheet-input"
-            aria-invalid={Boolean(error)}
-          />
-          {error && <p role="alert" className="hd-sheet-error">{error}</p>}
-          <Button type="submit" size="lg" style={{ width: '100%', marginTop: 16 }}>
-            Continue
-          </Button>
-        </form>
+        {step === 'email' ? (
+          <>
+            <h1>Log in or sign up</h1>
+            <form onSubmit={onContinue} noValidate>
+              <label htmlFor="sheet-email" className="hd-visually-hidden">Email</label>
+              <input
+                id="sheet-email"
+                type="email"
+                inputMode="email"
+                autoComplete="email"
+                placeholder="Email"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                className="hd-sheet-input"
+                aria-invalid={Boolean(error)}
+              />
+              {error && <p role="alert" className="hd-sheet-error">{error}</p>}
+              <Button type="submit" size="lg" loading={busy} style={{ width: '100%', marginTop: 16 }}>
+                Continue
+              </Button>
+            </form>
+          </>
+        ) : (
+          <>
+            <h1>Enter your code</h1>
+            <p className="hd-sheet-sub">We sent a code to {email}. It can take a minute to arrive, so check your spam folder too.</p>
+            <form onSubmit={onVerify} noValidate>
+              <label htmlFor="sheet-code" className="hd-visually-hidden">Code</label>
+              <input
+                id="sheet-code"
+                type="text"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                placeholder="Code"
+                value={code}
+                maxLength={10}
+                onChange={(event) => setCode(event.target.value.replace(/[^0-9]/g, ''))}
+                className="hd-sheet-input hd-sheet-code"
+                aria-invalid={Boolean(error)}
+                autoFocus
+              />
+              {error && <p role="alert" className="hd-sheet-error">{error}</p>}
+              {notice && <p className="hd-sheet-notice">{notice}</p>}
+              <Button type="submit" size="lg" loading={busy} style={{ width: '100%', marginTop: 16 }}>
+                Verify
+              </Button>
+            </form>
+            <div className="hd-sheet-links">
+              <button type="button" onClick={onResend} disabled={busy || cooldown > 0}>
+                {cooldown > 0 ? `Send a new code in ${cooldown}s` : 'Send a new code'}
+              </button>
+              <button type="button" onClick={() => { setStep('email'); setError(''); setNotice('') }}>
+                Use a different email
+              </button>
+            </div>
+          </>
+        )}
 
         <div className="hd-sheet-or"><span>or</span></div>
 
         <button type="button" className="hd-sheet-google" onClick={onGoogle} disabled={busy} aria-label="Continue with Google">
           <GoogleMark />
         </button>
+
+        <p className="hd-sheet-password">
+          <Link href={`/login${email ? `?email=${encodeURIComponent(email)}` : ''}`}>Log in with a password instead</Link>
+        </p>
       </div>
     </div>
   )

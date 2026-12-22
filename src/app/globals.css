@@ -594,3 +594,11 @@ button, input, select, textarea { font: inherit; }
 .hd-sheet-or::before, .hd-sheet-or::after { content: ''; flex: 1; height: 1px; background: var(--hd-border); }
 .hd-sheet-google { width: 72px; height: 72px; border-radius: 16px; border: 1px solid var(--hd-border-strong); background: var(--hd-surface); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
 .hd-sheet-google:disabled { opacity: 0.6; cursor: default; }
+.hd-sheet-sub { margin: -12px 0 24px; color: var(--hd-muted); line-height: 1.5; }
+.hd-sheet-code { text-align: center; letter-spacing: 0.35em; font-size: 1.5rem; font-weight: 700; }
+.hd-sheet-notice { margin: 8px 0 0; text-align: left; color: var(--hd-success); font-size: 0.9rem; }
+.hd-sheet-links { display: flex; flex-direction: column; gap: 6px; margin-top: 18px; }
+.hd-sheet-links button { background: none; border: 0; padding: 8px; color: var(--hd-primary); font-weight: 600; font-size: 0.95rem; cursor: pointer; }
+.hd-sheet-links button:disabled { color: var(--hd-muted); cursor: default; }
+.hd-sheet-password { margin: 28px 0 0; font-size: 0.92rem; }
+.hd-sheet-password a { color: var(--hd-primary); font-weight: 600; }

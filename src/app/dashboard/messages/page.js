@@ -8,6 +8,7 @@ import { supabase } from '../../supabaseClient';
 import DashboardPage from '../../../components/dashboard/DashboardPage';
 import BookingChat from '../../../components/booking/BookingChat';
 import useConversations from '../../../lib/useConversations';
+import { signOutToExplore } from '../../../lib/session';
 
 function shortTime(value) {
   if (!value) return '';
@@ -128,8 +129,7 @@ export default function MessagesPage() {
   }, []);
 
   async function handleLogout() {
-    await supabase.auth.signOut();
-    router.push('/');
+    await signOutToExplore();
   }
 
   if (!user) {

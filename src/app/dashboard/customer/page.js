@@ -23,6 +23,7 @@ import MessageLink from '../../../components/booking/MessageLink'
 import useConversations from '../../../lib/useConversations'
 import Button from '../../../components/ui/Button'
 import BookAgain from '../../../components/dashboard/BookAgain'
+import { signOutToExplore } from '../../../lib/session';
 
 export default function CustomerDashboard() {
   const [user, setUser] = useState(null)
@@ -88,8 +89,7 @@ export default function CustomerDashboard() {
   }, [])
 
   async function handleLogout() {
-    await supabase.auth.signOut()
-    router.push('/')
+    await signOutToExplore();
   }
 
 
