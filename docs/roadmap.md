@@ -64,3 +64,9 @@
 - Profile tab (logged out) is a page with "Log in or sign up", Account settings, Get help and Legal (the last two "Soon"). The button opens the login sheet over the page.
 - New accounts: "Let's create your account" (name, email, phone, area, role, trade), then "Everyone belongs here" (community commitment), then Explore with a one-time welcome sheet.
 - Later: in-sheet Google account chooser (needs Google Cloud setup), terms and privacy links once real legal text exists, real Help page.
+
+## Sidebar and hamburger removed (done)
+
+- Navigation is the bottom tab bar on every screen size. Inner pages show a back arrow and the notification bell in the header.
+- Signed-in Profile tab: avatar card, two shortcut tiles (customer: Jobs, Saved; tradesperson: Estimates, Verification), a promo card, and a menu with Log out.
+- Date of birth (18 or older) is collected at account creation and stored privately (migration 017). The older email-and-password register page does not ask for it yet.

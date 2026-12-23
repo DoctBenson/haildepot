@@ -1,46 +1,42 @@
 'use client';
 
 import Link from 'next/link';
-import { Menu } from 'lucide-react';
+import { usePathname, useRouter } from 'next/navigation';
+import { ArrowLeft } from 'lucide-react';
 import NotificationBell from './NotificationBell';
+import { TAB_PAGES } from '../../lib/tabPages';
 
-export default function Topbar({
-  title,
-  userName,
-  actions,
-  onLogout,
-  onMenuOpen,
-  isNavigationOpen = false,
-  menuButtonRef,
-  children,
-}) {                         
+// Header of every signed-in page: a back arrow on inner pages, the page title,
+// and the notification bell. Navigation lives in the bottom tab bar.
+export default function Topbar({ title, actions, children }) {
+  const pathname = usePathname() || '/';
+  const router = useRouter();
+  const isTabPage = TAB_PAGES.has(pathname);
+
+  function goBack() {
+    if (window.history.length > 1) router.back();
+    else router.push('/');
+  }
+
   return (
     <header className="dashboard-topbar">
       <div className="topbar-heading">
-        <button
-          type="button"
-          className="topbar-menu-button"
-          aria-label="Open navigation menu"
-          aria-expanded={isNavigationOpen}
-          aria-controls="dashboard-navigation"
-          onClick={onMenuOpen}
-          ref={menuButtonRef}
-        >
-          <Menu size={24} aria-hidden="true" />
-        </button>
+        {!isTabPage && (
+          <button type="button" className="topbar-back-button" aria-label="Go back" onClick={goBack}>
+            <ArrowLeft size={24} aria-hidden="true" />
+          </button>
+        )}
         <div>
           <Link href="/" className="topbar-brand">
-          Hail<span style={{ color: '#1F6F8B' }}>Depot</span>
-        </Link>
+            Hail<span style={{ color: '#1F6F8B' }}>Depot</span>
+          </Link>
           <h2 className="topbar-title">{title}</h2>
         </div>
       </div>
 
       <div className="topbar-actions">
-        <NotificationBell />
         {children ?? actions}
-        <span className="topbar-user">{userName}</span>
-        <button onClick={onLogout} className="topbar-logout">Log out</button>
+        <NotificationBell />
       </div>
     </header>
   );

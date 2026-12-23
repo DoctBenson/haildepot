@@ -2,11 +2,10 @@
 import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { ArrowRight, Compass, LayoutDashboard, Search, Wrench } from 'lucide-react'
+import { ArrowRight, Compass, Search, Wrench } from 'lucide-react'
 import { supabase } from './supabaseClient'
-import { registerHref, dashboardFor } from '../lib/returnTo'
+import { registerHref } from '../lib/returnTo'
 import { TRADE_LIST } from '../lib/trades'
-import useCurrentUser from '../lib/useCurrentUser'
 import Button from '../components/ui/Button'
 import Skeleton from '../components/ui/Skeleton'
 import WelcomeSheet from '../components/explore/WelcomeSheet'
@@ -35,7 +34,6 @@ function Row({ title, href, people, ratings }) {
 
 export default function Home() {
   const router = useRouter()
-  const user = useCurrentUser()
   const [query, setQuery] = useState('')
   const [people, setPeople] = useState([])
   const [ratings, setRatings] = useState({})
@@ -121,30 +119,9 @@ export default function Home() {
     router.push(term ? `/tradespeople?q=${encodeURIComponent(term)}` : '/tradespeople')
   }
 
-  const dashboard = user.status === 'member' ? dashboardFor(user.role) : ''
-
   return (
     <div className="home hd-explore">
       <WelcomeSheet />
-      {/* Only on large screens, where there is no bottom tab bar. */}
-      <header className="hd-desktop-header">
-        <Link href="/" className="logo" style={{ textDecoration: 'none' }}>
-          Hail Depot
-        </Link>
-        <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
-          {dashboard ? (
-            <Button href={dashboard} size="sm" icon={LayoutDashboard}>
-              My dashboard
-            </Button>
-          ) : user.status === 'visitor' ? (
-            <>
-              <Link href="/login" className="nav-link">Log in</Link>
-              <Link href="/register" className="nav-cta">Sign up</Link>
-            </>
-          ) : null}
-        </div>
-      </header>
-
       <div className="hd-explore-inner">
         <form onSubmit={goSearch} className="hd-search-pill" role="search">
           <Search size={20} aria-hidden="true" />

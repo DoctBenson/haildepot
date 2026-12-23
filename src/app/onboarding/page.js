@@ -14,6 +14,17 @@ import Skeleton from '../../components/ui/Skeleton'
 
 const AREAS = ['Accra', 'Kasoa']
 
+// Latest birth date allowed (18 years ago today), as YYYY-MM-DD.
+function latestBirthDate() {
+  const date = new Date()
+  date.setFullYear(date.getFullYear() - 18)
+  return date.toISOString().slice(0, 10)
+}
+
+function isAdult(value) {
+  return /^\d{4}-\d{2}-\d{2}$/.test(value) && value >= '1900-01-01' && value <= latestBirthDate()
+}
+
 function splitName(full) {
   const parts = String(full || '').trim().split(/\s+/).filter(Boolean)
   return { first: parts[0] || '', last: parts.slice(1).join(' ') }
@@ -28,6 +39,7 @@ export default function OnboardingPage() {
   const [step, setStep] = useState('details')
   const [firstName, setFirstName] = useState('')
   const [surname, setSurname] = useState('')
+  const [dob, setDob] = useState('')
   const [phone, setPhone] = useState('')
   const [location, setLocation] = useState('')
   const [role, setRole] = useState('')
@@ -95,8 +107,12 @@ export default function OnboardingPage() {
   function onDetails(event) {
     event.preventDefault()
     setError('')
-    if (!firstName.trim() || !surname.trim() || !phone.trim() || !location || !role) {
+    if (!firstName.trim() || !surname.trim() || !phone.trim() || !location || !role || !dob) {
       setError('Please complete all required fields.')
+      return
+    }
+    if (!isAdult(dob)) {
+      setError('You must be 18 or older to use HailDepot.')
       return
     }
     if (role === 'tradesperson' && !TRADE_LIST.some((item) => item.name === trade)) {
@@ -111,6 +127,17 @@ export default function OnboardingPage() {
     setSaving(true)
     setError('')
     try {
+      // Date of birth goes to a private table. A duplicate means it was saved
+      // on an earlier attempt, which is fine.
+      const { error: dobError } = await supabase.from('private_details').insert({ date_of_birth: dob })
+      if (dobError && dobError.code !== '23505') {
+        throw new Error(
+          /age_requirement/.test(dobError.message)
+            ? 'You must be 18 or older to use HailDepot.'
+            : 'We could not save your date of birth. Please try again.'
+        )
+      }
+
       const result = await ensureUserProfile(user, {
         full_name: `${firstName.trim()} ${surname.trim()}`,
         phone: phone.trim(),
@@ -204,6 +231,22 @@ export default function OnboardingPage() {
             <input value={surname} onChange={(event) => setSurname(event.target.value)} autoComplete="family-name" />
           </label>
         </div>
+
+        <h2>Date of birth</h2>
+        <div className="hd-group">
+          <label className="hd-group-field">
+            <span>Date of birth</span>
+            <input
+              type="date"
+              value={dob}
+              onChange={(event) => setDob(event.target.value)}
+              min="1900-01-01"
+              max={latestBirthDate()}
+              autoComplete="bday"
+            />
+          </label>
+        </div>
+        <p className="hd-hint">You must be 18 or older. Your date of birth is private and is never shown to anyone.</p>
 
         <h2>Email</h2>
         <div className="hd-group">

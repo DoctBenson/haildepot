@@ -13,22 +13,8 @@ import {
   UserRound,
 } from 'lucide-react'
 import useCurrentUser from '../../lib/useCurrentUser'
+import { TAB_PAGES } from '../../lib/tabPages'
 import useConversations from '../../lib/useConversations'
-
-// Pages that are a "tab" in themselves. Detail and form pages (a booking, a
-// review, a single job) hide the bar so they have the full screen, as in
-// Airbnb.
-const TAB_PAGES = new Set([
-  '/',
-  '/saved',
-  '/jobs',
-  '/estimates',
-  '/account',
-  '/tradespeople',
-  '/dashboard/messages',
-  '/dashboard/customer',
-  '/dashboard/tradesperson',
-])
 
 function tabsFor(role, isMember) {
   if (role === 'tradesperson') {

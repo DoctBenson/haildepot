@@ -1,13 +1,17 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import {
+  BadgeCheck,
   BookOpen,
+  Briefcase,
   ChevronRight,
   CircleQuestionMark,
   FileText,
+  Heart,
+  LayoutDashboard,
   LogOut,
   Settings,
   ShieldCheck,
@@ -58,6 +62,24 @@ export default function AccountPage() {
   const router = useRouter()
   const [signingOut, setSigningOut] = useState(false)
   const [sheetOpen, setSheetOpen] = useState(false)
+  const [profile, setProfile] = useState(null)
+  const userId = user.userId
+
+  useEffect(() => {
+    if (user.status !== 'member' || !userId) return undefined
+    let cancelled = false
+    supabase
+      .from('profiles')
+      .select('full_name, avatar_url, trade, is_verified')
+      .eq('id', userId)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (!cancelled) setProfile(data || null)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [user.status, userId])
 
   async function logOut() {
     setSigningOut(true)
@@ -93,34 +115,84 @@ export default function AccountPage() {
     )
   }
 
+  const isTrade = user.role === 'tradesperson'
+  const name = profile?.full_name || user.name || 'Your account'
+
   return (
     <AdaptiveShell title="Profile">
       <div style={{ maxWidth: 560, margin: '0 auto' }}>
-        <h1 style={{ margin: '0 0 24px', fontSize: '2rem', fontWeight: 800, color: 'var(--hd-ink)' }}>Profile</h1>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 12 }}>
+        <section className="hd-profile-hero">
           <span
+            className="hd-profile-avatar"
             aria-hidden="true"
-            style={{
-              width: 64, height: 64, borderRadius: '50%', color: '#fff', fontSize: '1.6rem', fontWeight: 800,
-              background: 'linear-gradient(135deg, var(--hd-primary), var(--hd-ink))',
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-            }}
+            style={profile?.avatar_url ? { background: `url(${profile.avatar_url}) center / cover` } : undefined}
           >
-            {(user.name || '?').trim().charAt(0).toUpperCase()}
+            {!profile?.avatar_url && name.trim().charAt(0).toUpperCase()}
           </span>
-          <div>
-            <div style={{ fontWeight: 800, fontSize: '1.15rem', color: 'var(--hd-ink)' }}>{user.name || 'Your account'}</div>
-            <div style={{ color: 'var(--hd-muted)' }}>{user.role === 'tradesperson' ? 'Tradesperson' : 'Customer'}</div>
-          </div>
+          <h2>{name}</h2>
+          <p>
+            {isTrade ? profile?.trade || 'Tradesperson' : 'Customer'}
+            {isTrade && profile?.is_verified && (
+              <span className="hd-profile-verified">
+                <BadgeCheck size={14} aria-hidden="true" /> Verified
+              </span>
+            )}
+          </p>
+        </section>
+
+        <div className="hd-profile-pair">
+          {isTrade ? (
+            <>
+              <Link href="/estimates" className="hd-profile-tile">
+                <span><FileText size={34} aria-hidden="true" /></span>
+                Estimates
+              </Link>
+              <Link href="/dashboard/verification" className="hd-profile-tile">
+                <span><ShieldCheck size={34} aria-hidden="true" /></span>
+                Verification
+              </Link>
+            </>
+          ) : (
+            <>
+              <Link href="/jobs" className="hd-profile-tile">
+                <span><Briefcase size={34} aria-hidden="true" /></span>
+                Jobs
+              </Link>
+              <Link href="/saved" className="hd-profile-tile">
+                <span><Heart size={34} aria-hidden="true" /></span>
+                Saved
+              </Link>
+            </>
+          )}
         </div>
-        <Row icon={UserRound} label={user.role === 'tradesperson' ? 'My profile' : 'My dashboard'} href={user.role === 'tradesperson' ? `/tradesperson/${user.userId}` : '/dashboard/customer'} />
-        {user.role === 'tradesperson' && <Row icon={ShieldCheck} label="Verification" href="/dashboard/verification" />}
-        <Row icon={FileText} label="Estimates" href="/estimates" />
-        <Row icon={UserSearch} label="Tradespeople" href="/tradespeople" />
-        <Row icon={Star} label="Reviews" soon />
-        <Row icon={Settings} label="Settings" soon />
-        {isAdmin && <Row icon={ShieldUser} label="Admin" href="/dashboard/admin" />}
-        <Row icon={LogOut} label={signingOut ? 'Logging out...' : 'Log out'} onClick={logOut} danger />
+
+        {isTrade ? (
+          <Link href={`/tradesperson/${userId}`} className="hd-profile-promo">
+            <span><UserRound size={36} aria-hidden="true" /></span>
+            <div>
+              <strong>Your public profile</strong>
+              <small>See what customers see when they find you.</small>
+            </div>
+          </Link>
+        ) : (
+          <Link href="/tradespeople" className="hd-profile-promo">
+            <span><UserSearch size={36} aria-hidden="true" /></span>
+            <div>
+              <strong>Find a tradesperson</strong>
+              <small>Search by trade, area and rating.</small>
+            </div>
+          </Link>
+        )}
+
+        <div style={{ marginTop: 12 }}>
+          <Row icon={LayoutDashboard} label={isTrade ? 'Today' : 'Overview'} href={isTrade ? '/dashboard/tradesperson' : '/dashboard/customer'} />
+          <Row icon={Settings} label="Account settings" soon />
+          <Row icon={CircleQuestionMark} label="Get help" soon />
+          <Row icon={Star} label="Reviews" soon />
+          <Row icon={BookOpen} label="Legal" soon />
+          {isAdmin && <Row icon={ShieldUser} label="Admin" href="/dashboard/admin" />}
+          <Row icon={LogOut} label={signingOut ? 'Logging out...' : 'Log out'} onClick={logOut} danger />
+        </div>
       </div>
     </AdaptiveShell>
   )

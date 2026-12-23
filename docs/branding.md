@@ -80,5 +80,5 @@ Shadows are soft and used sparingly: `--hd-shadow-sm` on cards, `--hd-shadow-lg`
 
 ## Naming
 
-- **Tradespeople** (sidebar, `/tradespeople`): finding and booking a person. Page title: "Find a tradesperson".
-- **Marketplace** (sidebar, shown as "Soon"): the future shop for plumbing fixtures and materials, linked to estimates.
+- **Tradespeople** (bottom tab bar and Explore, `/tradespeople`): finding and booking a person. Page title: "Find a tradesperson".
+- **Marketplace** (not live yet, "Soon"): the future shop for plumbing fixtures and materials, linked to estimates.
