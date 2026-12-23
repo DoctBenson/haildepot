@@ -4,7 +4,9 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import {
+  BookOpen,
   ChevronRight,
+  CircleQuestionMark,
   FileText,
   LogOut,
   Settings,
@@ -55,13 +57,32 @@ export default function AccountPage() {
   const { isAdmin } = useIsAdmin()
   const router = useRouter()
   const [signingOut, setSigningOut] = useState(false)
+  const [sheetOpen, setSheetOpen] = useState(false)
 
   async function logOut() {
     setSigningOut(true)
     await signOutToExplore();
   }
 
-  if (user.status === 'visitor') return <AuthSheet />
+  if (user.status === 'visitor') {
+    return (
+      <div style={{ maxWidth: 560, margin: '0 auto', padding: '72px 20px 24px' }}>
+        <h1 style={{ margin: '0 0 8px', fontSize: '2.4rem', fontWeight: 800, color: 'var(--hd-ink)' }}>Profile</h1>
+        <p style={{ margin: '0 0 28px', fontSize: '1.15rem', color: 'var(--hd-muted)', lineHeight: 1.5 }}>
+          Log in and start finding trusted tradespeople.
+        </p>
+        <button type="button" className="hd-profile-login" onClick={() => setSheetOpen(true)}>
+          Log in or sign up
+        </button>
+        <div style={{ marginTop: 28, borderTop: '1px solid var(--hd-border)' }}>
+          <Row icon={Settings} label="Account settings" onClick={() => setSheetOpen(true)} />
+          <Row icon={CircleQuestionMark} label="Get help" soon />
+          <Row icon={BookOpen} label="Legal" soon />
+        </div>
+        {sheetOpen && <AuthSheet onClose={() => setSheetOpen(false)} />}
+      </div>
+    )
+  }
 
   if (user.status === 'loading') {
     return (

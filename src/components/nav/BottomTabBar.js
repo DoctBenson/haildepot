@@ -64,8 +64,7 @@ export default function BottomTabBar() {
 
   // A chat that is open takes the whole screen so the message box is reachable.
   const chatOpen = pathname === '/dashboard/messages' && Boolean(searchParams.get('booking'))
-  const loginSheetOpen = pathname === '/account' && user.status === 'visitor'
-  const visible = user.status !== 'loading' && TAB_PAGES.has(pathname) && !chatOpen && !loginSheetOpen
+  const visible = user.status !== 'loading' && TAB_PAGES.has(pathname) && !chatOpen
 
   useEffect(() => {
     document.body.classList.toggle('has-tabbar', visible)

@@ -21,7 +21,7 @@ function GoogleMark() {
 }
 
 // Full-screen "Log in or sign up" sheet (the Profile tab for visitors).
-export default function AuthSheet() {
+export default function AuthSheet({ onClose }) {
   const router = useRouter()
   const [step, setStep] = useState('email') // email | code
   const [email, setEmail] = useState('')
@@ -131,9 +131,9 @@ export default function AuthSheet() {
 
   return (
     <div className="hd-sheet">
-      <Link href="/" className="hd-sheet-close" aria-label="Close">
+      <button type="button" className="hd-sheet-close" aria-label="Close" onClick={onClose}>
         <X size={24} aria-hidden="true" />
-      </Link>
+      </button>
 
       <div className="hd-sheet-body">
         <div className="hd-sheet-logo" aria-label="Hail Depot">Hail Depot</div>

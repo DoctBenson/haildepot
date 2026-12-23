@@ -1,31 +1,33 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { useRouter } from 'next/navigation'
+import { ArrowLeft, Search, Wrench, X } from 'lucide-react'
 import { supabase } from '../supabaseClient'
 import { ensureUserProfile } from '../../lib/onboarding'
-import { useRouter } from 'next/navigation'
-import Link from 'next/link'
-
 import { resolveDestination } from '../../lib/returnTo'
+import { signOutToExplore } from '../../lib/session'
+import { TRADE_LIST } from '../../lib/trades'
+import { WELCOME_KEY } from '../../components/explore/WelcomeSheet'
+import Button from '../../components/ui/Button'
+import Skeleton from '../../components/ui/Skeleton'
 
-const TRADES = [
-  'Plumber',
-  'Electrician',
-  'Mason',
-  'Carpenter',
-  'Tiler',
-  'Painter',
-  'Welder / Metalworker',
-  'Roofer',
-  'POP / Ceiling Installer',
-  'Aluminium / Glass Fabricator',
-]
+const AREAS = ['Accra', 'Kasoa']
 
+function splitName(full) {
+  const parts = String(full || '').trim().split(/\s+/).filter(Boolean)
+  return { first: parts[0] || '', last: parts.slice(1).join(' ') }
+}
+
+// Two steps, like the flow people know from other apps:
+// 1. "Let's create your account" (details), 2. "Everyone belongs here"
+// (community commitment). The profile is only created after step 2.
 export default function OnboardingPage() {
   const router = useRouter()
-
   const [user, setUser] = useState(null)
-  const [fullName, setFullName] = useState('')
+  const [step, setStep] = useState('details')
+  const [firstName, setFirstName] = useState('')
+  const [surname, setSurname] = useState('')
   const [phone, setPhone] = useState('')
   const [location, setLocation] = useState('')
   const [role, setRole] = useState('')
@@ -37,385 +39,238 @@ export default function OnboardingPage() {
   useEffect(() => {
     let cancelled = false
 
-    async function initializeOnboarding() {
+    async function init() {
       try {
         const {
-          data: { user: authenticatedUser },
+          data: { user: authUser },
           error: authError,
         } = await supabase.auth.getUser()
-
         if (authError) throw authError
-
-        if (!authenticatedUser) {
-          router.replace('/login')
+        if (!authUser) {
+          router.replace('/account')
           return
         }
-
         if (cancelled) return
+        setUser(authUser)
 
-        setUser(authenticatedUser)
-
-        const metadata = authenticatedUser.user_metadata || {}
-
+        const metadata = authUser.user_metadata || {}
         let oauthRole = ''
-
         try {
           oauthRole = sessionStorage.getItem('haildepot_oauth_role') || ''
         } catch {
           oauthRole = ''
         }
 
-        const result = await ensureUserProfile(authenticatedUser, {
-          role: oauthRole,
-        })
-
-        if (result.error) {
-          throw new Error(`We could not load your profile: ${result.error}`)
-        }
-
+        const result = await ensureUserProfile(authUser, { role: oauthRole })
+        if (result.error) throw new Error(`We could not load your profile: ${result.error}`)
         if (cancelled) return
 
         if (!result.needsOnboarding) {
-          const destination = resolveDestination(result.profile?.role)
-
-          if (!destination) {
-            throw new Error(
-              'Your account has an invalid role. Please contact support.'
-            )
-          }
-
           sessionStorage.removeItem('haildepot_oauth_role')
-          router.replace(destination)
+          router.replace(resolveDestination(result.profile?.role))
           return
         }
 
-        setFullName(
-          String(metadata.full_name || metadata.name || '').trim()
-        )
+        const name = splitName(metadata.full_name || metadata.name)
+        setFirstName(name.first)
+        setSurname(name.last)
         setPhone(String(metadata.phone || '').trim())
         setLocation(String(metadata.location || '').trim())
-        setRole(
-          oauthRole === 'customer' || oauthRole === 'tradesperson'
-            ? oauthRole
-            : metadata.role === 'customer' || metadata.role === 'tradesperson'
-              ? metadata.role
-              : ''
-        )
+        const knownRole = [oauthRole, metadata.role].find((value) => value === 'customer' || value === 'tradesperson')
+        setRole(knownRole || '')
         setTrade(String(metadata.trade || '').trim())
       } catch (err) {
-        if (!cancelled) {
-          setError(
-            err.message || 'We could not prepare your profile. Please try again.'
-          )
-        }
+        if (!cancelled) setError(err.message || 'We could not prepare your profile. Please try again.')
       } finally {
-        if (!cancelled) {
-          setLoading(false)
-        }
+        if (!cancelled) setLoading(false)
       }
     }
 
-    initializeOnboarding()
-
+    init()
     return () => {
       cancelled = true
     }
   }, [router])
 
-  async function handleSubmit(event) {
+  function onDetails(event) {
     event.preventDefault()
-
-    if (saving || !user) return
-
     setError('')
-
-    const normalizedName = fullName.trim()
-    const normalizedPhone = phone.trim()
-
-    if (!normalizedName || !normalizedPhone || !location || !role) {
+    if (!firstName.trim() || !surname.trim() || !phone.trim() || !location || !role) {
       setError('Please complete all required fields.')
       return
     }
-
-    if (!['customer', 'tradesperson'].includes(role)) {
-      setError('Please select a valid account type.')
-      return
-    }
-
-    if (role === 'tradesperson' && !TRADES.includes(trade)) {
+    if (role === 'tradesperson' && !TRADE_LIST.some((item) => item.name === trade)) {
       setError('Please select your trade.')
       return
     }
+    setStep('commitment')
+  }
 
+  async function onAgree() {
+    if (saving || !user) return
     setSaving(true)
-
+    setError('')
     try {
       const result = await ensureUserProfile(user, {
-        full_name: normalizedName,
-        phone: normalizedPhone,
+        full_name: `${firstName.trim()} ${surname.trim()}`,
+        phone: phone.trim(),
         location,
         role,
         trade: role === 'tradesperson' ? trade : '',
       })
-
-      if (result.error) {
-        throw new Error(`Profile creation failed: ${result.error}`)
-      }
-
+      if (result.error) throw new Error(`Profile creation failed: ${result.error}`)
       if (result.needsOnboarding || !result.profile) {
-        throw new Error(
-          'Your profile is incomplete. Please check the information and try again.'
-        )
+        throw new Error('Your profile is incomplete. Please check your details and try again.')
       }
-
-      const destination = resolveDestination(result.profile.role)
-
-      if (!destination) {
-        throw new Error(
-          'Your account has an invalid role. Please contact support.'
-        )
+      try {
+        sessionStorage.removeItem('haildepot_oauth_role')
+        localStorage.setItem(WELCOME_KEY, result.profile.role)
+      } catch {
+        // The welcome message is a nicety; ignore storage problems.
       }
-
-      sessionStorage.removeItem('haildepot_oauth_role')
-      router.replace(destination)
+      router.replace(resolveDestination(result.profile.role))
     } catch (err) {
-      setError(
-        err.message || 'We could not save your profile. Please try again.'
-      )
-    } finally {
+      setError(err.message || 'We could not save your profile. Please try again.')
+      setStep('details')
       setSaving(false)
     }
   }
 
+  async function cancelSignup() {
+    await signOutToExplore()
+  }
+
   if (loading) {
     return (
-      <main style={styles.container}>
-        <h1 style={styles.brand}>Hail Depot</h1>
-        <p style={styles.muted}>Preparing your profile...</p>
-      </main>
+      <div className="hd-sheet">
+        <div className="hd-sheet-body" aria-busy="true">
+          <Skeleton height={32} width="70%" style={{ margin: '0 auto 24px' }} />
+          <Skeleton height={60} style={{ marginBottom: 12 }} />
+          <Skeleton height={60} />
+        </div>
+      </div>
+    )
+  }
+
+  if (step === 'commitment') {
+    return (
+      <div className="hd-sheet">
+        <button type="button" className="hd-sheet-back" aria-label="Back" onClick={() => setStep('details')} disabled={saving}>
+          <ArrowLeft size={24} aria-hidden="true" />
+        </button>
+        <div className="hd-sheet-body hd-commit">
+          <div className="hd-sheet-logo">Hail Depot</div>
+          <h1>Everyone belongs here</h1>
+          <p>When you join HailDepot, we ask you to agree to our Community Commitment:</p>
+          <p className="hd-commit-quote">
+            I will treat everyone in the community with respect and without judgement or bias, and I will be honest in
+            everything I do on HailDepot.
+          </p>
+          {error && <p role="alert" className="hd-sheet-error">{error}</p>}
+          <Button size="lg" loading={saving} onClick={onAgree} style={{ width: '100%', marginTop: 24 }}>
+            Agree and continue
+          </Button>
+          <button type="button" className="hd-sheet-decline" onClick={cancelSignup} disabled={saving}>
+            Decline
+          </button>
+        </div>
+      </div>
     )
   }
 
   return (
-    <main style={styles.container}>
-      <h1 style={styles.brand}>Hail Depot</h1>
+    <div className="hd-sheet">
+      <button type="button" className="hd-sheet-back" aria-label="Cancel sign-up" onClick={cancelSignup}>
+        <ArrowLeft size={24} aria-hidden="true" />
+      </button>
+      <button type="button" className="hd-sheet-close" aria-label="Cancel sign-up" onClick={cancelSignup}>
+        <X size={24} aria-hidden="true" />
+      </button>
 
-      <h2 style={styles.heading}>Complete your profile</h2>
+      <form className="hd-sheet-body hd-onboard" onSubmit={onDetails} noValidate>
+        <h1>Let&apos;s create your account</h1>
+        <p className="hd-sheet-sub">We need a few details so tradespeople and customers know who they are dealing with.</p>
 
-      <p style={styles.muted}>
-        Just a few more details before you can start using HailDepot.
-      </p>
+        {error && <p role="alert" className="hd-sheet-error" style={{ marginBottom: 12 }}>{error}</p>}
 
-      {error && (
-        <p role="alert" style={styles.error}>
-          {error}
-        </p>
-      )}
+        <h2>Your name</h2>
+        <div className="hd-group">
+          <label className="hd-group-field">
+            <span>First name</span>
+            <input value={firstName} onChange={(event) => setFirstName(event.target.value)} autoComplete="given-name" />
+          </label>
+          <label className="hd-group-field">
+            <span>Surname</span>
+            <input value={surname} onChange={(event) => setSurname(event.target.value)} autoComplete="family-name" />
+          </label>
+        </div>
 
-      <form onSubmit={handleSubmit} style={styles.form}>
-        <label style={styles.label} htmlFor="fullName">
-          Full name
-        </label>
-        <input
-          id="fullName"
-          type="text"
-          value={fullName}
-          onChange={event => setFullName(event.target.value)}
-          autoComplete="name"
-          required
-          disabled={saving}
-          style={styles.input}
-        />
+        <h2>Email</h2>
+        <div className="hd-group">
+          <label className="hd-group-field is-locked">
+            <span>Email</span>
+            <input value={user?.email || ''} readOnly />
+          </label>
+        </div>
 
-        <label style={styles.label} htmlFor="phone">
-          Phone number
-        </label>
-        <input
-          id="phone"
-          type="tel"
-          value={phone}
-          onChange={event => setPhone(event.target.value)}
-          autoComplete="tel"
-          required
-          disabled={saving}
-          style={styles.input}
-        />
+        <h2>Phone number</h2>
+        <div className="hd-group">
+          <label className="hd-group-field">
+            <span>Phone</span>
+            <input type="tel" value={phone} onChange={(event) => setPhone(event.target.value)} autoComplete="tel" />
+          </label>
+        </div>
+        <p className="hd-hint">Used so tradespeople and customers can reach each other about a job.</p>
 
-        <label style={styles.label} htmlFor="location">
-          Your area
-        </label>
-        <select
-          id="location"
-          value={location}
-          onChange={event => setLocation(event.target.value)}
-          required
-          disabled={saving}
-          style={styles.input}
-        >
-          <option value="">Select your area</option>
-          <option value="Accra">Accra</option>
-          <option value="Kasoa">Kasoa</option>
-        </select>
+        <h2>Your area</h2>
+        <div className="hd-group">
+          <label className="hd-group-field">
+            <span>Area</span>
+            <select value={location} onChange={(event) => setLocation(event.target.value)}>
+              <option value="">Select your area</option>
+              {AREAS.map((area) => (
+                <option key={area} value={area}>{area}</option>
+              ))}
+            </select>
+          </label>
+        </div>
 
-        <label style={styles.label}>I want to</label>
-        <div style={styles.roleOptions}>
-          <button
-            type="button"
-            disabled={saving}
-            onClick={() => {
-              setRole('customer')
-              setTrade('')
-            }}
-            style={{
-              ...styles.roleButton,
-              ...(role === 'customer' ? styles.selectedRole : {}),
-            }}
-          >
+        <h2>I want to</h2>
+        <div className="hd-role-pick">
+          <button type="button" className={role === 'customer' ? 'is-selected' : ''} onClick={() => { setRole('customer'); setTrade('') }}>
+            <Search size={22} aria-hidden="true" />
             Find a tradesperson
           </button>
-
-          <button
-            type="button"
-            disabled={saving}
-            onClick={() => setRole('tradesperson')}
-            style={{
-              ...styles.roleButton,
-              ...(role === 'tradesperson' ? styles.selectedRole : {}),
-            }}
-          >
+          <button type="button" className={role === 'tradesperson' ? 'is-selected' : ''} onClick={() => setRole('tradesperson')}>
+            <Wrench size={22} aria-hidden="true" />
             Offer trade services
           </button>
         </div>
 
         {role === 'tradesperson' && (
           <>
-            <label style={styles.label} htmlFor="trade">
-              Your trade
-            </label>
-            <select
-              id="trade"
-              value={trade}
-              onChange={event => setTrade(event.target.value)}
-              required
-              disabled={saving}
-              style={styles.input}
-            >
-              <option value="">Select your trade</option>
-              {TRADES.map(item => (
-                <option key={item} value={item}>
-                  {item}
-                </option>
-              ))}
-            </select>
+            <h2>Your trade</h2>
+            <div className="hd-group">
+              <label className="hd-group-field">
+                <span>Trade</span>
+                <select value={trade} onChange={(event) => setTrade(event.target.value)}>
+                  <option value="">Select your trade</option>
+                  {TRADE_LIST.map((item) => (
+                    <option key={item.name} value={item.name}>{item.name}</option>
+                  ))}
+                </select>
+              </label>
+            </div>
           </>
         )}
 
-        <button
-          type="submit"
-          disabled={saving}
-          style={{
-            ...styles.submitButton,
-            opacity: saving ? 0.7 : 1,
-            cursor: saving ? 'not-allowed' : 'pointer',
-          }}
-        >
-          {saving ? 'Saving your profile...' : 'Complete profile'}
-        </button>
+        <p className="hd-hint" style={{ marginTop: 20 }}>
+          By selecting Agree and continue, you confirm that the details above are true.
+        </p>
+        <Button type="submit" size="lg" style={{ width: '100%', marginTop: 8 }}>
+          Agree and continue
+        </Button>
       </form>
-
-      <p style={styles.footer}>
-        Having trouble?{' '}
-        <Link href="/login" style={styles.link}>
-          Return to login
-        </Link>
-      </p>
-    </main>
+    </div>
   )
-}
-
-const styles = {
-  container: {
-    maxWidth: '460px',
-    margin: '60px auto',
-    padding: '24px',
-  },
-  brand: {
-    color: '#1F6F8B',
-    fontWeight: '800',
-    marginBottom: '24px',
-  },
-  heading: {
-    color: '#0B1F2A',
-    marginBottom: '8px',
-  },
-  muted: {
-    color: '#6B7280',
-    lineHeight: '1.6',
-    marginBottom: '24px',
-  },
-  error: {
-    color: '#DC2626',
-    background: '#FEF2F2',
-    padding: '12px',
-    borderRadius: '8px',
-    marginBottom: '16px',
-  },
-  form: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '12px',
-  },
-  label: {
-    color: '#374151',
-    fontWeight: '600',
-    fontSize: '0.9rem',
-    marginTop: '4px',
-  },
-  input: {
-    width: '100%',
-    boxSizing: 'border-box',
-    padding: '14px',
-    border: '1.5px solid #E5E7EB',
-    borderRadius: '10px',
-    fontSize: '1rem',
-    background: '#FFFFFF',
-  },
-  roleOptions: {
-    display: 'grid',
-    gridTemplateColumns: '1fr 1fr',
-    gap: '10px',
-  },
-  roleButton: {
-    padding: '14px 10px',
-    border: '1.5px solid #E5E7EB',
-    borderRadius: '10px',
-    background: '#FFFFFF',
-    color: '#374151',
-    fontWeight: '600',
-    cursor: 'pointer',
-  },
-  selectedRole: {
-    border: '2px solid #1F6F8B',
-    background: '#EAF4F7',
-    color: '#1F6F8B',
-  },
-  submitButton: {
-    marginTop: '12px',
-    padding: '14px',
-    border: 'none',
-    borderRadius: '10px',
-    background: '#1F6F8B',
-    color: '#FFFFFF',
-    fontSize: '1rem',
-    fontWeight: '700',
-  },
-  footer: {
-    textAlign: 'center',
-    marginTop: '24px',
-    color: '#6B7280',
-  },
-  link: {
-    color: '#1F6F8B',
-    fontWeight: '600',
-  },
 }

@@ -9,6 +9,7 @@ import { TRADE_LIST } from '../lib/trades'
 import useCurrentUser from '../lib/useCurrentUser'
 import Button from '../components/ui/Button'
 import Skeleton from '../components/ui/Skeleton'
+import WelcomeSheet from '../components/explore/WelcomeSheet'
 import TradespersonTile from '../components/explore/TradespersonTile'
 import './globals.css'
 
@@ -124,6 +125,7 @@ export default function Home() {
 
   return (
     <div className="home hd-explore">
+      <WelcomeSheet />
       {/* Only on large screens, where there is no bottom tab bar. */}
       <header className="hd-desktop-header">
         <Link href="/" className="logo" style={{ textDecoration: 'none' }}>

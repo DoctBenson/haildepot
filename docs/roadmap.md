@@ -58,3 +58,9 @@
 - The login sheet emails a one-time code (Supabase email OTP). Password login stays as a link for existing accounts.
 - Login and logout both land on Explore. Phone-number codes need an SMS provider and are a later step.
 - Needs in Supabase: email templates that include the code, and a real SMTP sender (the built-in one is rate limited).
+
+## Sign-up flow (done)
+
+- Profile tab (logged out) is a page with "Log in or sign up", Account settings, Get help and Legal (the last two "Soon"). The button opens the login sheet over the page.
+- New accounts: "Let's create your account" (name, email, phone, area, role, trade), then "Everyone belongs here" (community commitment), then Explore with a one-time welcome sheet.
+- Later: in-sheet Google account chooser (needs Google Cloud setup), terms and privacy links once real legal text exists, real Help page.
