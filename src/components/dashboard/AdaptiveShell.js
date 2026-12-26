@@ -45,7 +45,7 @@ export default function AdaptiveShell({ title, children }) {
   return (
     <div style={{ minHeight: '100vh', background: 'var(--hd-bg)' }}>
       <PublicHeader />
-      <div style={{ padding: '32px 20px' }}>{children}</div>
+      <div style={{ padding: '16px 20px 32px' }}>{children}</div>
     </div>
   )
 }

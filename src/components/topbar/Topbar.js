@@ -1,14 +1,14 @@
 'use client';
 
-import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
 import NotificationBell from './NotificationBell';
 import { TAB_PAGES } from '../../lib/tabPages';
 
-// Header of every signed-in page: a back arrow on inner pages, the page title,
-// and the notification bell. Navigation lives in the bottom tab bar.
-export default function Topbar({ title, actions, children }) {
+// Plain strip at the top of signed-in pages: a back arrow on inner pages and
+// the notification bell. No logo or title bar; pages carry their own heading
+// and navigation lives in the bottom tab bar.
+export default function Topbar({ actions, children }) {
   const pathname = usePathname() || '/';
   const router = useRouter();
   const isTabPage = TAB_PAGES.has(pathname);
@@ -26,12 +26,6 @@ export default function Topbar({ title, actions, children }) {
             <ArrowLeft size={24} aria-hidden="true" />
           </button>
         )}
-        <div>
-          <Link href="/" className="topbar-brand">
-            Hail<span style={{ color: '#1F6F8B' }}>Depot</span>
-          </Link>
-          <h2 className="topbar-title">{title}</h2>
-        </div>
       </div>
 
       <div className="topbar-actions">

@@ -121,6 +121,7 @@ export default function AccountPage() {
   return (
     <AdaptiveShell title="Profile">
       <div style={{ maxWidth: 560, margin: '0 auto' }}>
+        <h1 style={{ margin: '0 0 16px', fontSize: '2rem', fontWeight: 800, color: 'var(--hd-ink)' }}>Profile</h1>
         <section className="hd-profile-hero">
           <span
             className="hd-profile-avatar"
