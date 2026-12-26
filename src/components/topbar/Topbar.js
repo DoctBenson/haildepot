@@ -19,7 +19,7 @@ export default function Topbar({ actions, children }) {
   }
 
   return (
-    <header className="dashboard-topbar">
+    <header className={`dashboard-topbar${isTabPage ? ' is-tab-page' : ''}`}>
       <div className="topbar-heading">
         {!isTabPage && (
           <button type="button" className="topbar-back-button" aria-label="Go back" onClick={goBack}>

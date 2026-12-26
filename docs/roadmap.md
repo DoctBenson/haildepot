@@ -70,3 +70,8 @@
 - Navigation is the bottom tab bar on every screen size. Inner pages show a back arrow and the notification bell in the header.
 - Signed-in Profile tab: avatar card, two shortcut tiles (customer: Jobs, Saved; tradesperson: Estimates, Verification), a promo card, and a menu with Log out.
 - Date of birth (18 or older) is collected at account creation and stored privately (migration 017). The older email-and-password register page does not ask for it yet.
+
+## Desktop layout (done)
+
+- Large screens (over 1100px) get a top navigation (logo, Explore/Saved/Jobs/Messages or the tradesperson tabs, "Become a tradesperson", bell, account menu). The bottom tab bar is for phones and tablets.
+- Explore on desktop has a segmented search bar (What, Where) and rows with left/right scroll buttons.

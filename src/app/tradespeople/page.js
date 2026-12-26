@@ -180,7 +180,10 @@ function TradespeopleContent() {
     const query = searchParams.get('q')
     return query && !detectTrade(query) ? query : ''
   })
-  const [area, setArea] = useState('All areas')
+  const [area, setArea] = useState(() => {
+    const wanted = searchParams.get('area')
+    return AREAS.includes(wanted) ? wanted : 'All areas'
+  })
   const [verifiedOnly, setVerifiedOnly] = useState(false)
   const [minRating, setMinRating] = useState('0')
   const [sort, setSort] = useState('recommended')

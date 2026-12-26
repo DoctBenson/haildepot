@@ -61,7 +61,9 @@ export default function AccountPage() {
   const { isAdmin } = useIsAdmin()
   const router = useRouter()
   const [signingOut, setSigningOut] = useState(false)
-  const [sheetOpen, setSheetOpen] = useState(false)
+  const [sheetOpen, setSheetOpen] = useState(
+    () => typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('login') === '1'
+  )
   const [profile, setProfile] = useState(null)
   const userId = user.userId
 

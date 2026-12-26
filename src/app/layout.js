@@ -4,6 +4,7 @@ import { ToastProvider } from "../components/ui/Toast"
 import { CurrentUserProvider } from "../lib/useCurrentUser"
 import { SavedProvider } from "../components/saved/SavedProvider"
 import BottomTabBar from "../components/nav/BottomTabBar"
+import DesktopHeader from "../components/nav/DesktopHeader"
 
 export const metadata = {
   title: "Hail Depot",
@@ -28,6 +29,9 @@ export default function RootLayout({ children }) {
         <ToastProvider>
           <CurrentUserProvider>
             <SavedProvider>
+              <Suspense fallback={null}>
+                <DesktopHeader />
+              </Suspense>
               {children}
               <Suspense fallback={null}>
                 <BottomTabBar />

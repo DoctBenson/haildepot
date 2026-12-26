@@ -1,8 +1,8 @@
 'use client'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { ArrowRight, Compass, Search, Wrench } from 'lucide-react'
+import { ArrowRight, ChevronLeft, ChevronRight, Compass, Search, Wrench } from 'lucide-react'
 import { supabase } from './supabaseClient'
 import { registerHref } from '../lib/returnTo'
 import { TRADE_LIST } from '../lib/trades'
@@ -15,15 +15,48 @@ import './globals.css'
 const PROFILE_COLUMNS = 'id, full_name, trade, location, bio, rate, avatar_url, is_verified, years_experience'
 
 function Row({ title, href, people, ratings }) {
+  const scrollRef = useRef(null)
+  const [edges, setEdges] = useState({ start: true, end: false })
+
+  function update() {
+    const el = scrollRef.current
+    if (!el) return
+    setEdges({ start: el.scrollLeft <= 4, end: el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 })
+  }
+
+  useEffect(() => {
+    const timer = setTimeout(update, 0)
+    window.addEventListener('resize', update)
+    return () => {
+      clearTimeout(timer)
+      window.removeEventListener('resize', update)
+    }
+  }, [people.length])
+
+  function scrollBy(direction) {
+    const el = scrollRef.current
+    if (el) el.scrollBy({ left: direction * el.clientWidth * 0.8, behavior: 'smooth' })
+  }
+
   return (
     <section className="hd-row">
       <div className="hd-row-head">
-        <h2>{title}</h2>
-        <Link href={href} className="hd-row-arrow" aria-label={`See all: ${title}`}>
-          <ArrowRight size={18} aria-hidden="true" />
-        </Link>
+        <h2>
+          <Link href={href}>{title}</Link>
+          <Link href={href} className="hd-row-arrow" aria-label={`See all: ${title}`}>
+            <ArrowRight size={18} aria-hidden="true" />
+          </Link>
+        </h2>
+        <div className="hd-row-nav">
+          <button type="button" onClick={() => scrollBy(-1)} disabled={edges.start} aria-label="Scroll left">
+            <ChevronLeft size={18} aria-hidden="true" />
+          </button>
+          <button type="button" onClick={() => scrollBy(1)} disabled={edges.end} aria-label="Scroll right">
+            <ChevronRight size={18} aria-hidden="true" />
+          </button>
+        </div>
       </div>
-      <div className="hd-row-scroll">
+      <div className="hd-row-scroll" ref={scrollRef} onScroll={update}>
         {people.map((person) => (
           <TradespersonTile key={person.id} person={person} rating={ratings[person.id]} />
         ))}
@@ -35,6 +68,7 @@ function Row({ title, href, people, ratings }) {
 export default function Home() {
   const router = useRouter()
   const [query, setQuery] = useState('')
+  const [searchArea, setSearchArea] = useState('')
   const [people, setPeople] = useState([])
   const [ratings, setRatings] = useState({})
   const [loading, setLoading] = useState(true)
@@ -115,8 +149,11 @@ export default function Home() {
 
   function goSearch(event) {
     event.preventDefault()
-    const term = query.trim()
-    router.push(term ? `/tradespeople?q=${encodeURIComponent(term)}` : '/tradespeople')
+    const params = new URLSearchParams()
+    if (query.trim()) params.set('q', query.trim())
+    if (searchArea) params.set('area', searchArea)
+    const qs = params.toString()
+    router.push(qs ? `/tradespeople?${qs}` : '/tradespeople')
   }
 
   return (
@@ -124,14 +161,28 @@ export default function Home() {
       <WelcomeSheet />
       <div className="hd-explore-inner">
         <form onSubmit={goSearch} className="hd-search-pill" role="search">
-          <Search size={20} aria-hidden="true" />
-          <input
-            type="search"
-            aria-label="What do you need fixed?"
-            placeholder="What do you need fixed?"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-          />
+          <Search size={20} aria-hidden="true" className="hd-search-icon" />
+          <label className="hd-seg hd-seg-what">
+            <span className="hd-seg-label">What</span>
+            <input
+              type="search"
+              aria-label="What do you need fixed?"
+              placeholder="What do you need fixed?"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+            />
+          </label>
+          <label className="hd-seg hd-seg-where">
+            <span className="hd-seg-label">Where</span>
+            <select value={searchArea} onChange={(event) => setSearchArea(event.target.value)} aria-label="Area">
+              <option value="">All areas</option>
+              <option value="Accra">Accra</option>
+              <option value="Kasoa">Kasoa</option>
+            </select>
+          </label>
+          <button type="submit" className="hd-search-go" aria-label="Search">
+            <Search size={20} aria-hidden="true" />
+          </button>
         </form>
 
         <nav className="hd-chip-row" aria-label="Trades">
